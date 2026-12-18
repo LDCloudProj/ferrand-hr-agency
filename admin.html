@@ -7,93 +7,302 @@
 <link rel="icon" type="image/png" href="favicon-32.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
+  /* Design tokens copied from index.html; keep both files in step. */
   :root{
-    --navy:#3A3A3C; --navy-deep:#242426; --cream:#F2F2F0; --paper:#FAFAF9;
-    --stamp:#C2410C; --gold:#F15A24; --teal:#2F8F5B; --ink:#232A33; --line:rgba(21,34,56,0.15);
+    /* Brand colors */
+    --navy:#3A3A3C;       /* charcoal */
+    --gold:#F15A24;       /* orange */
+    --slate:#79746C;      /* warm gray */
+    --paper:#F8F7F4;      /* off-white */
+    /* Tints and shades */
+    --navy-deep:#242426;
+    --stamp:#B43A0C;
+    --gold-tint:#FDE9E1;
+    --slate-dark:#5C5851;
+    --line:#E3E0DA;
+    --field-line:#928D85;
+    --on-orange:var(--navy-deep);
+    --radius:16px;
+    /* Status colors, used only on this page */
+    --gray-tint:#ECEAE5;
+    --green:#1D6A40;
+    --green-tint:#E1F2E7;
+    --red:#B42318;
+    --red-tint:#FCE7E5;
   }
   *{box-sizing:border-box; margin:0; padding:0;}
-  body{font-family:'IBM Plex Sans', sans-serif; background:var(--paper); color:var(--ink); min-height:100vh;}
-  h1,h2{font-family:'Fraunces', serif; color:var(--navy);}
-  .mono{font-family:'IBM Plex Mono', monospace;}
+  html{-webkit-text-size-adjust:100%;}
+  body{font-family:'Plus Jakarta Sans', system-ui, sans-serif; background:var(--paper); color:var(--navy-deep); line-height:1.5; min-height:100vh;}
+  body:has(.modal[style*="flex"]){overflow:hidden;}
+  h1,h2{font-weight:800; line-height:1.15; letter-spacing:-0.025em;}
   a{color:inherit;}
+  button, select{font:inherit;}
+  [hidden]{display:none !important;}
+  .icon{width:1.25em; height:1.25em; flex-shrink:0; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round;}
+  .sprite{position:absolute; width:0; height:0; overflow:hidden;}
+  .visually-hidden{position:absolute; width:1px; height:1px; margin:-1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap;}
+  :focus-visible{outline:3px solid var(--stamp); outline-offset:2px;}
+  header :focus-visible{outline-color:#fff;}
 
-  /* LOGIN */
-  #loginScreen{min-height:100vh; display:flex; align-items:center; justify-content:center; background:var(--navy); padding:24px;}
-  .login-box{background:var(--paper); border:1.5px solid var(--gold); padding:40px; max-width:380px; width:100%;}
-  .login-box h1{font-size:1.4rem; margin-bottom:6px;}
-  .login-box .sub{font-family:'IBM Plex Mono', monospace; font-size:0.7rem; color:var(--stamp); letter-spacing:0.08em; text-transform:uppercase; margin-bottom:24px;}
-  .field{display:flex; flex-direction:column; gap:6px; margin-bottom:16px;}
-  .field label{font-size:0.72rem; font-weight:600; text-transform:uppercase; letter-spacing:0.05em; font-family:'IBM Plex Mono', monospace; color:var(--navy);}
-  .field input, .field select, .field textarea{border:1.5px solid var(--line); padding:10px 12px; font-size:0.92rem; border-radius:2px; font-family:inherit;}
-  .field input:focus, .field select:focus, .field textarea:focus{outline:none; border-color:var(--stamp);}
-  .btn{display:inline-flex; align-items:center; justify-content:center; gap:8px; padding:11px 20px; border-radius:2px; font-weight:600; font-size:0.88rem; border:1.5px solid transparent; cursor:pointer;}
-  .btn-primary{background:var(--gold); color:var(--navy-deep); width:100%;}
-  .btn-outline{border-color:var(--navy); color:var(--navy); background:transparent;}
-  .btn-header{border-color:var(--gold); color:var(--cream); background:transparent;}
-  .btn-header:hover{background:var(--gold); color:var(--navy-deep);}
-  .btn-danger{border-color:var(--stamp); color:var(--stamp); background:transparent;}
-  .btn-sm{padding:6px 12px; font-size:0.76rem;}
-  #loginError{color:var(--stamp); font-size:0.84rem; margin-top:10px; min-height:1.2em;}
+  /* ===== Buttons ===== */
+  .btn{display:inline-flex; align-items:center; justify-content:center; gap:8px; padding:12px 24px; border-radius:999px; font-weight:700; font-size:0.95rem; line-height:1.3; border:1.5px solid transparent; background:transparent; color:var(--navy-deep); white-space:nowrap; cursor:pointer; transition:background 0.15s, color 0.15s, border-color 0.15s;}
+  .btn-primary{background:var(--gold); color:var(--on-orange);}
+  .btn-primary:hover{background:#F47648;}
+  .btn-outline{border-color:var(--field-line); background:#fff;}
+  .btn-outline:hover{border-color:var(--navy-deep); background:var(--paper);}
+  .btn-header{border-color:rgba(255,255,255,0.75); color:#fff;}
+  .btn-header:hover{background:#fff; color:var(--navy-deep);}
+  .btn-danger{border-color:var(--red); color:var(--red); background:#fff;}
+  .btn-danger:hover{background:var(--red-tint);}
+  .btn-sm{padding:7px 15px; font-size:0.85rem; font-weight:600;}
+  .panel .btn-primary.btn-sm{padding:11px 22px; font-size:0.95rem; font-weight:700;}
 
-  /* DASHBOARD */
+  /* ===== Login ===== */
+  #loginScreen{min-height:100vh; display:flex; align-items:center; justify-content:center; background:var(--navy); padding:24px 20px;}
+  .login-box{background:#fff; border-radius:20px; box-shadow:0 18px 50px rgba(0,0,0,0.28); padding:36px; max-width:420px; width:100%;}
+  /* The logo file has white lettering, so it sits on a charcoal tile on light backgrounds. */
+  .logo-tile{display:inline-flex; background:var(--navy); border-radius:12px; padding:11px 14px; margin-bottom:22px;}
+  .logo-tile img{height:48px; width:auto; display:block;}
+  .login-box h1{font-size:1.8rem; margin-bottom:6px;}
+  .login-box .sub{font-size:0.9rem; color:var(--slate-dark); margin-bottom:26px;}
+  .login-box .btn{width:100%; margin-top:6px; padding:14px 24px; font-size:1rem;}
+  #loginError{color:var(--red); font-size:0.9rem; font-weight:600; margin-top:12px; min-height:1.5em;}
+
+  /* ===== Form fields ===== */
+  .field{display:flex; flex-direction:column; gap:7px; margin-bottom:18px; min-width:0;}
+  .field label{font-size:0.9rem; font-weight:700;}
+  .field input, .field select, .field textarea{width:100%; min-height:48px; border:1.5px solid var(--field-line); background-color:#fff; padding:11px 15px; font-size:1rem; line-height:1.4; border-radius:12px; font-family:inherit; color:var(--navy-deep);}
+  .field textarea{resize:vertical;}
+  .field ::placeholder{color:#716D66; opacity:1;}
+  .field select, .status-select{appearance:none; -webkit-appearance:none; background-repeat:no-repeat; background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235C5851' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");}
+  .field select{padding-right:44px; background-position:right 14px center; background-size:20px;}
+  .field input:focus, .field select:focus, .field textarea:focus, .search-box input:focus{outline:3px solid rgba(241,90,36,0.35); outline-offset:0; border-color:var(--stamp);}
+  .field input[type="file"]{padding:8px 10px; border-style:dashed; cursor:pointer;}
+  .field input[type="file"]::file-selector-button{margin-right:12px; border:0; border-radius:999px; padding:6px 16px; background:var(--gray-tint); color:var(--navy-deep); font:inherit; font-size:0.88rem; font-weight:700; cursor:pointer;}
+  .field-check{flex-direction:row; align-items:center; gap:10px;}
+  .field-check input{width:20px; height:20px; min-height:0; flex-shrink:0; accent-color:var(--gold);}
+  .field-check label{font-weight:500;}
+  .form-note{font-size:0.85rem; color:var(--slate-dark);}
+
+  /* ===== Dashboard ===== */
   #dashboard{display:none;}
-  header{background:var(--navy); border-bottom:3px solid var(--gold); padding:16px 24px; display:flex; justify-content:space-between; align-items:center;}
-  header .name{color:var(--cream); font-family:'Fraunces', serif; font-weight:700; font-size:1.15rem;}
-  header .tag{color:var(--gold); font-family:'IBM Plex Mono', monospace; font-size:0.62rem; letter-spacing:0.1em; text-transform:uppercase;}
-  #userEmail{color:rgba(245,239,225,0.7); font-size:0.8rem; margin-right:16px;}
+  header{background:var(--navy); color:#fff; padding:14px max(24px, calc((100% - 1360px) / 2 + 24px)); display:flex; justify-content:space-between; align-items:center; gap:16px;}
+  .brand{display:flex; align-items:center; gap:14px; flex-shrink:0;}
+  .brand img{height:38px; width:auto; display:block;}
+  .brand-text{display:flex; align-items:center;}
+  header .name{font-weight:800; font-size:1.1rem; letter-spacing:-0.02em;}
+  header .name span{color:var(--gold);}
+  header .tag{border-left:1px solid rgba(255,255,255,0.45); margin-left:16px; padding-left:16px; font-size:0.98rem; color:rgba(255,255,255,0.88);}
+  .user-area{display:flex; align-items:center; gap:16px; min-width:0;}
+  #userEmail{min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:0.95rem; font-weight:500;}
+  .user-area .btn{flex-shrink:0;}
 
-  .tabs{display:flex; gap:8px; padding:20px 24px 0; max-width:1100px; margin:0 auto;}
-  .tab-btn{font-family:'IBM Plex Mono', monospace; font-size:0.8rem; letter-spacing:0.04em; text-transform:uppercase; padding:10px 18px; border:1.5px solid var(--navy); background:transparent; color:var(--navy); cursor:pointer; border-bottom:none;}
-  .tab-btn.active{background:var(--navy); color:var(--cream);}
+  .wrap{max-width:1360px; margin:0 auto; padding:36px 24px 0;}
+  .wrap > h1{font-size:clamp(1.8rem, 4vw, 2.5rem); margin-bottom:24px;}
+  .stats{display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:20px;}
+  .stat, .panel{background:#fff; border:1px solid var(--line); border-radius:var(--radius); box-shadow:0 2px 14px rgba(36,36,38,0.07);}
+  .stat{display:flex; align-items:center; gap:18px; padding:22px 24px;}
+  .stat-icon{width:56px; height:56px; flex-shrink:0; display:flex; align-items:center; justify-content:center; border-radius:14px; background:var(--gold-tint); color:var(--gold);}
+  .stat-icon .icon{width:28px; height:28px; stroke-width:1.75;}
+  .stat-label{font-size:0.95rem; color:var(--slate-dark); font-weight:500; line-height:1.35;}
+  .stat-value{font-size:2rem; font-weight:800; line-height:1.15; letter-spacing:-0.02em;}
 
-  .app-filter-btn{font-family:'IBM Plex Mono', monospace; font-size:0.72rem; letter-spacing:0.04em; text-transform:uppercase; padding:8px 14px; border:1.5px solid var(--navy); background:transparent; color:var(--navy); cursor:pointer;}
-  .app-filter-btn.active{background:var(--navy); color:var(--cream);}
-  .app-filters{display:flex; gap:8px; flex-wrap:wrap;}
+  .tabs{display:flex; flex-wrap:wrap; gap:12px; margin-top:28px;}
+  .tab-btn, .app-filter-btn{font-weight:600; border:1.5px solid #B9B5AD; border-radius:999px; background:#fff; color:var(--navy-deep); cursor:pointer; transition:background 0.15s, border-color 0.15s;}
+  .tab-btn{font-size:1rem; padding:11px 26px;}
+  .app-filter-btn{font-size:0.9rem; padding:9px 18px;}
+  .tab-btn:hover, .app-filter-btn:hover{border-color:var(--gold);}
+  .tab-btn.active, .app-filter-btn.active{background:var(--gold); border-color:var(--gold); color:var(--on-orange); font-weight:700;}
+  .app-filters{display:flex; gap:10px; flex-wrap:wrap;}
 
-  main{max-width:1100px; margin:0 auto; padding:24px;}
-  .panel{display:none; border:1.5px solid var(--navy); background:var(--paper); padding:28px; overflow-x:auto;}
-  .panel table{width:100%; table-layout:auto;}
+  main{max-width:1360px; margin:0 auto; padding:24px 24px 56px;}
+  .panel{display:none; padding:28px;}
   .panel.active{display:block;}
+  .panel-head{display:flex; justify-content:space-between; align-items:center; margin-bottom:18px; flex-wrap:wrap; gap:12px;}
+  .panel-head h2{font-size:1.65rem;}
+  .panel-tools{display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:14px 20px; margin-bottom:20px;}
 
-  .panel-head{display:flex; justify-content:space-between; align-items:center; margin-bottom:20px; flex-wrap:wrap; gap:10px;}
-  .panel-head h2{font-size:1.3rem;}
+  .search-box{position:relative; flex:0 1 400px; min-width:0;}
+  .search-box > .icon{position:absolute; left:17px; top:50%; width:20px; height:20px; margin-top:-10px; color:var(--slate); pointer-events:none;}
+  .search-box input{width:100%; height:46px; padding:0 48px 0 46px; border:1.5px solid var(--field-line); border-radius:999px; background:#fff; color:var(--navy-deep); font-family:inherit; font-size:1rem; appearance:none; -webkit-appearance:none;}
+  .search-box input::-webkit-search-cancel-button{display:none;}
+  .search-box input::placeholder{color:#716D66; opacity:1; font-size:0.95rem;}
+  .search-clear{position:absolute; right:1px; top:1px; width:44px; height:44px; display:flex; align-items:center; justify-content:center; border:0; border-radius:50%; background:transparent; color:var(--slate-dark); cursor:pointer;}
+  .search-clear:hover{color:var(--stamp);}
+  .search-clear .icon{width:18px; height:18px;}
 
-  table{width:100%; border-collapse:collapse; font-size:0.86rem;}
-  th{text-align:left; font-family:'IBM Plex Mono', monospace; font-size:0.7rem; text-transform:uppercase; letter-spacing:0.04em; color:var(--navy); border-bottom:2px solid var(--navy); padding:8px 10px;}
-  td{padding:8px 6px; border-bottom:1px solid var(--line); vertical-align:top; font-size:0.85rem;}
-  tr:hover td{background:var(--cream);}
-  .badge{font-family:'IBM Plex Mono', monospace; font-size:0.65rem; text-transform:uppercase; padding:3px 8px; border-radius:2px; display:inline-block;}
-  .badge-active{border:1px solid var(--teal); color:var(--teal);}
-  .badge-closed{border:1px solid #999; color:#999;}
-  .badge-new{border:1px solid var(--stamp); color:var(--stamp);}
-  .badge-contacted{border:1px solid var(--gold); color:var(--gold);}
-  .badge-hired{border:1px solid var(--teal); color:var(--teal);}
-  .badge-rejected{border:1px solid #999; color:#999;}
-  select.status-select{font-size:0.78rem; padding:4px 6px; border:1px solid var(--line);}
+  /* ===== Tables ===== */
+  .table-wrap{overflow-x:auto;}
+  table{width:100%; border-collapse:separate; border-spacing:0; font-size:0.92rem;}
+  th{text-align:left; font-size:0.85rem; font-weight:700; color:var(--slate-dark); background:#F1EFEB; padding:13px 12px; white-space:nowrap;}
+  th:first-child{border-radius:10px 0 0 10px; padding-left:18px;}
+  th:last-child{border-radius:0 10px 10px 0;}
+  td{padding:14px 12px; border-bottom:1px solid var(--line); vertical-align:middle;}
+  td:first-child{padding-left:18px;}
+  tbody tr:hover td{background:#FBFAF8;}
+  #appsPanel td{vertical-align:top;}
+  td strong{font-weight:700; overflow-wrap:break-word;}
+  #appsPanel .cell-main{min-width:145px;}
+  .nowrap{white-space:nowrap;}
+  .sub-text{display:block; font-size:0.83rem; color:var(--slate-dark); overflow-wrap:anywhere;}
+  .cell-message{min-width:125px; max-width:220px; font-size:0.87rem; overflow-wrap:break-word;}
+  .cell-label, .cell-avatar{display:none;}
+  .btn-stack{display:flex; flex-direction:column; align-items:stretch; gap:8px; width:max-content;}
+  .photo-count{display:inline-flex; align-items:center; gap:9px; font-weight:600;}
+  .photo-count .icon{color:var(--slate);}
+  .table-count{min-height:1.5em; margin-top:18px; font-size:0.9rem; color:var(--slate-dark);}
+  .empty-note{color:var(--slate-dark); padding:24px 18px;}
 
-  /* MODAL for add/edit job */
-  #jobModal{display:none; position:fixed; inset:0; background:rgba(11,20,36,0.6); align-items:center; justify-content:center; padding:20px; z-index:100;}
-  #jobModal .modal-box{background:var(--paper); border:1.5px solid var(--navy); padding:32px; max-width:520px; width:100%; max-height:90vh; overflow-y:auto;}
-  .row-2{display:grid; grid-template-columns:1fr 1fr; gap:14px;}
-  @media (max-width:480px){.row-2{grid-template-columns:1fr;}}
-  .empty-note{color:#6b7078; font-size:0.9rem; padding:16px 0;}
+  .badge, .pill{display:inline-block; font-size:0.8rem; font-weight:700; line-height:1.4; padding:4px 13px; border-radius:999px; white-space:nowrap; background:var(--gray-tint); color:var(--slate-dark);}
+  .badge{text-transform:capitalize;}
+  .badge-active, .badge-contacted, .badge-hired{background:var(--green-tint); color:var(--green);}
+  .badge-new{background:var(--gold-tint); color:#A2330A;}
+  .badge-rejected{background:var(--red-tint); color:var(--red);}
+
+  select.status-select{min-height:36px; padding:5px 34px 5px 14px; border:1px solid transparent; border-radius:999px; background-color:var(--gray-tint); color:var(--navy-deep); background-position:right 11px center; background-size:16px; font-size:0.86rem; font-weight:700; cursor:pointer;}
+  select.status-select:hover{border-color:currentColor;}
+  select.status-select option{background:#fff; color:var(--navy-deep); font-weight:500;}
+  select.status-select[data-status="new"]{background-color:var(--gold-tint); color:#A2330A;}
+  select.status-select[data-status="contacted"], select.status-select[data-status="hired"]{background-color:var(--green-tint); color:var(--green);}
+  select.status-select[data-status="rejected"]{background-color:var(--red-tint); color:var(--red);}
+  .status-by{font-size:0.8rem; color:var(--slate-dark); margin-top:5px;}
+
+  /* ===== Modals ===== */
+  .modal{display:none; position:fixed; inset:0; background:rgba(36,36,38,0.6); align-items:center; justify-content:center; padding:20px; z-index:100;}
+  #nameModal{z-index:150;}
+  .modal-box{display:flex; flex-direction:column; width:100%; max-width:780px; max-height:calc(100vh - 40px); max-height:calc(100dvh - 40px); background:#fff; border-radius:20px; box-shadow:0 24px 64px rgba(0,0,0,0.3); overflow:hidden;}
+  #nameModal .modal-box{max-width:440px;}
+  .modal-head{display:flex; align-items:center; justify-content:space-between; gap:12px; padding:22px 20px 14px 28px;}
+  .modal-head h2{font-size:1.5rem;}
+  .modal-close{width:44px; height:44px; flex-shrink:0; display:flex; align-items:center; justify-content:center; border:0; border-radius:50%; background:transparent; color:var(--navy-deep); cursor:pointer;}
+  .modal-close:hover{background:var(--gray-tint);}
+  .modal-close .icon{width:24px; height:24px;}
+  .modal-box form{overflow-y:auto; padding:4px 28px 0;}
+  .modal-intro{padding:0 28px 14px; color:var(--slate-dark); font-size:0.95rem;}
+  .row-2{display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:0 22px;}
+  .modal-foot{position:sticky; bottom:0; display:flex; justify-content:flex-end; gap:12px; margin:0 -28px; padding:16px 28px 20px; background:#fff; border-top:1px solid var(--line);}
+  .modal-foot .btn-danger{margin-right:auto;}
+  #jDestinationOther{margin-top:1px;}
+  #photoPreview{display:flex; gap:14px; flex-wrap:wrap; padding:8px 8px 0 0;}
+  #photoPreview:empty{display:none;}
+  .photo-thumb{position:relative;}
+  .photo-thumb img{display:block; width:76px; height:76px; object-fit:cover; border-radius:12px; border:1px solid var(--line);}
+  .remove-photo-btn{position:absolute; top:-9px; right:-9px; width:26px; height:26px; border:2px solid #fff; border-radius:50%; background:var(--red); color:#fff; font-size:15px; line-height:1; cursor:pointer;}
+
+  /* ===== Under 800px: tables become stacked cards ===== */
+  @media (max-width:799.98px){
+    header{padding:12px 20px;}
+    .brand{gap:10px;}
+    .brand img{height:34px;}
+    .brand-text{display:block;}
+    header .name{font-size:0.98rem; line-height:1.3;}
+    header .tag{border:0; margin:0; padding:0; font-size:0.78rem; line-height:1.3;}
+    .user-area{gap:10px;}
+    #userEmail{font-size:0.88rem;}
+    .user-area .btn{padding:8px 14px;}
+
+    .wrap{padding:26px 20px 0;}
+    .wrap > h1{margin-bottom:18px;}
+    .stats{gap:10px;}
+    .stat{flex-direction:column; align-items:flex-start; gap:10px; padding:14px 12px;}
+    .stat-icon{width:40px; height:40px; border-radius:11px;}
+    .stat-icon .icon{width:22px; height:22px;}
+    .stat-label{font-size:0.8rem;}
+    .stat-value{font-size:1.6rem;}
+    .tabs{gap:8px; margin-top:20px;}
+    .tab-btn{font-size:0.9rem; padding:10px 16px;}
+    .app-filters{gap:8px;}
+    .app-filter-btn{font-size:0.86rem; padding:9px 14px;}
+
+    main{padding:24px 20px 44px;}
+    .panel{padding:0; background:transparent; border:0; box-shadow:none;}
+    .panel-head h2{font-size:1.5rem;}
+    .panel-tools{flex-direction:column; align-items:stretch; gap:12px; margin-bottom:16px;}
+    .search-box{flex:none; order:-1;}
+
+    .table-wrap{overflow:visible;}
+    table, tbody{display:block;}
+    thead{position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%);}
+    tbody{display:grid; gap:16px;}
+    tbody tr{display:grid; grid-template-columns:minmax(0, 1fr) auto; column-gap:12px; background:#fff; border:1px solid var(--line); border-radius:var(--radius); box-shadow:0 2px 12px rgba(36,36,38,0.08); padding:16px;}
+    tbody tr:hover td{background:transparent;}
+    td, td:first-child{display:block; padding:0; border:0;}
+    td.cell-main, #appsPanel .cell-main, td.cell-message{min-width:0;}
+    td strong{overflow-wrap:anywhere;}
+    .cell-main{grid-column:1; grid-row:1 / span 2; display:flex; gap:12px; align-items:flex-start;}
+    .cell-main strong{font-size:1.08rem; line-height:1.3;}
+    .cell-avatar{display:block; width:28px; height:28px; stroke-width:1.6; color:var(--slate-dark);}
+    .cell-date{grid-column:2; grid-row:1; justify-self:end; font-size:0.86rem; color:var(--slate-dark);}
+    .cell-status{grid-column:2; grid-row:2; justify-self:end; align-self:start; text-align:right;}
+    .cell-date + .cell-main ~ .cell-status{margin-top:8px;}
+    .cell-main:first-child ~ .cell-status{grid-row:1;}
+    .cell-row{grid-column:1 / -1; display:grid; grid-template-columns:132px minmax(0, 1fr); gap:8px; align-items:start; padding:5px 0; font-weight:600; overflow-wrap:anywhere; max-width:none;}
+    .cell-first{margin-top:14px; padding-top:13px; border-top:1px solid var(--line);}
+    .cell-label{display:flex; align-items:center; gap:10px; font-weight:500; font-size:0.9rem; color:var(--slate-dark);}
+    .cell-label .icon{width:20px; height:20px; stroke-width:1.75;}
+    .cell-message{font-size:0.92rem; font-weight:400;}
+    .cell-buttons{grid-column:1 / -1; margin-top:12px; padding-top:14px; border-top:1px solid var(--line);}
+    .cell-buttons .btn{flex:1 1 0; width:100%; min-height:44px; font-size:0.92rem;}
+    .btn-stack{flex-direction:row; width:100%; gap:10px;}
+    select.status-select{min-height:40px; font-size:1rem;}
+    .empty-row td{grid-column:1 / -1; text-align:center; padding:12px 0;}
+  }
+  @media (max-width:640px){
+    .modal{padding:12px;}
+    .modal-box{max-height:calc(100vh - 24px); max-height:calc(100dvh - 24px);}
+    .row-2{grid-template-columns:minmax(0, 1fr);}
+    .modal-head{padding:16px 12px 10px 20px;}
+    .modal-head h2{font-size:1.3rem;}
+    .modal-box form{padding:4px 20px 0;}
+    .modal-intro{padding:0 20px 12px;}
+    .modal-foot{margin:0 -20px; padding:14px 20px 16px; gap:8px;}
+    .modal-foot .btn{padding:12px 18px;}
+    .login-box{padding:28px 24px;}
+  }
+  @media (prefers-reduced-motion:reduce){
+    *, *::before, *::after{transition:none !important; animation:none !important;}
+  }
 </style>
 </head>
 <body>
 
+<!-- Line icons (Lucide style), referenced below with <use> -->
+<svg class="sprite" aria-hidden="true" focusable="false">
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></symbol>
+  <symbol id="i-pencil" viewBox="0 0 24 24"><path d="M17 3a2.83 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5ZM15 5l4 4"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M10 11v6M14 11v6"/></symbol>
+  <symbol id="i-briefcase" viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2M2 13h20M12 12v2"/></symbol>
+  <symbol id="i-users" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></symbol>
+  <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8M21 3v5h-5M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16M8 16H3v5"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></symbol>
+  <symbol id="i-phone" viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></symbol>
+  <symbol id="i-award" viewBox="0 0 24 24"><circle cx="12" cy="8" r="6"/><path d="M15.48 12.89 17 22l-5-3-5 3 1.52-9.11"/></symbol>
+  <symbol id="i-message" viewBox="0 0 24 24"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></symbol>
+  <symbol id="i-file" viewBox="0 0 24 24"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4M8 13h8M8 17h8"/></symbol>
+  <symbol id="i-passport" viewBox="0 0 24 24"><rect x="4" y="2" width="16" height="20" rx="2"/><circle cx="12" cy="10" r="4"/><path d="M8 10h8M12 6c-2 2.2-2 5.8 0 8 2-2.2 2-5.8 0-8M9 18h6"/></symbol>
+  <symbol id="i-image" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21"/></symbol>
+  <symbol id="i-tag" viewBox="0 0 24 24"><path d="M12.59 2.59A2 2 0 0 0 11.17 2H4a2 2 0 0 0-2 2v7.17a2 2 0 0 0 .59 1.42l8.7 8.7a2.43 2.43 0 0 0 3.42 0l6.58-6.58a2.43 2.43 0 0 0 0-3.42ZM7.5 7.5h.01"/></symbol>
+  <symbol id="i-pin" viewBox="0 0 24 24"><path d="M20 10c0 5-5.54 10.19-7.4 11.8a1 1 0 0 1-1.2 0C9.54 20.19 4 15 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/></symbol>
+  <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></symbol>
+</svg>
+
 <!-- LOGIN -->
 <div id="loginScreen">
   <div class="login-box">
+    <div class="logo-tile"><img src="logo.png?v=2" alt="Ferrand logo" width="85" height="48"></div>
     <h1>Staff Dashboard</h1>
     <div class="sub">Ferrand HR International — Internal Use Only</div>
     <form id="loginForm">
-      <div class="field"><label>Email</label><input type="email" id="loginEmail" required></div>
-      <div class="field"><label>Password</label><input type="password" id="loginPassword" required></div>
+      <div class="field"><label for="loginEmail">Email</label><input type="email" id="loginEmail" required></div>
+      <div class="field"><label for="loginPassword">Password</label><input type="password" id="loginPassword" required></div>
       <button type="submit" class="btn btn-primary">Log in</button>
-      <div id="loginError"></div>
+      <div id="loginError" role="alert"></div>
     </form>
   </div>
 </div>
@@ -101,37 +310,57 @@
 <!-- DASHBOARD -->
 <div id="dashboard">
   <header>
-    <div style="display:flex; align-items:center; gap:10px;">
-      <img src="logo.png?v=2" alt="Ferrand logo" style="height:32px; width:auto;">
-      <div>
-        <div class="name">FERRAND <span style="color:var(--gold)">HR</span></div>
+    <div class="brand">
+      <img src="logo.png?v=2" alt="Ferrand logo" width="67" height="38">
+      <div class="brand-text">
+        <div class="name">FERRAND <span>HR</span></div>
         <div class="tag">Staff Dashboard</div>
       </div>
     </div>
-    <div>
+    <div class="user-area">
       <span id="userEmail"></span>
       <button class="btn btn-header btn-sm" id="logoutBtn">Log out</button>
     </div>
   </header>
 
-  <div id="nameModal" style="display:none; position:fixed; inset:0; background:rgba(11,20,36,0.6); align-items:center; justify-content:center; padding:20px; z-index:150;">
-    <div class="modal-box" style="background:var(--paper); border:1.5px solid var(--gold); padding:32px; max-width:380px; width:100%;">
-      <h2 style="font-size:1.1rem; margin-bottom:8px;">What's your name?</h2>
-      <p style="font-size:0.85rem; color:#6b7078; margin-bottom:16px;">This shows up on job posts and updates you create, so the team knows who did what.</p>
+  <div id="nameModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="nameModalTitle">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h2 id="nameModalTitle">What's your name?</h2>
+        <button type="button" class="modal-close" data-cancel="cancelNameBtn" aria-label="Close"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button>
+      </div>
+      <p class="modal-intro">This shows up on job posts and updates you create, so the team knows who did what.</p>
       <form id="nameForm">
-        <div class="field"><label>Your name</label><input type="text" id="staffNameInput" placeholder="e.g. Lance" required></div>
-        <div style="display:flex; gap:10px; margin-top:10px;">
-          <button type="submit" class="btn btn-primary" style="flex:1;">Save</button>
+        <div class="field"><label for="staffNameInput">Your name</label><input type="text" id="staffNameInput" placeholder="e.g. Lance" required></div>
+        <div class="modal-foot">
           <button type="button" class="btn btn-outline" id="cancelNameBtn">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save</button>
         </div>
       </form>
     </div>
   </div>
 
-  <div class="tabs">
-    <button class="tab-btn active" data-tab="jobsPanel">Job Postings</button>
-    <button class="tab-btn" data-tab="appsPanel">Applications</button>
-    <button class="tab-btn" data-tab="updatesPanel">Deployment Updates</button>
+  <div class="wrap">
+    <h1>Staff Dashboard</h1>
+    <div class="stats">
+      <div class="stat">
+        <div class="stat-icon"><svg class="icon" aria-hidden="true"><use href="#i-briefcase"/></svg></div>
+        <div><div class="stat-label">Active job postings</div><div class="stat-value" id="statActiveJobs">—</div></div>
+      </div>
+      <div class="stat">
+        <div class="stat-icon"><svg class="icon" aria-hidden="true"><use href="#i-users"/></svg></div>
+        <div><div class="stat-label">New applications</div><div class="stat-value" id="statNewApps">—</div></div>
+      </div>
+      <div class="stat">
+        <div class="stat-icon"><svg class="icon" aria-hidden="true"><use href="#i-refresh"/></svg></div>
+        <div><div class="stat-label">Updates this month</div><div class="stat-value" id="statMonthUpdates">—</div></div>
+      </div>
+    </div>
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="jobsPanel">Job Postings</button>
+      <button class="tab-btn" data-tab="appsPanel">Applications</button>
+      <button class="tab-btn" data-tab="updatesPanel">Deployment Updates</button>
+    </div>
   </div>
 
   <main>
@@ -139,84 +368,127 @@
     <div class="panel active" id="jobsPanel">
       <div class="panel-head">
         <h2>Job Postings</h2>
-        <button class="btn btn-primary btn-sm" id="newJobBtn">+ Add job posting</button>
+        <button class="btn btn-primary btn-sm" id="newJobBtn"><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg>Add job posting</button>
       </div>
-      <table>
-        <thead><tr><th>Title</th><th>Category</th><th>Destination</th><th>Slots</th><th>Interview</th><th>Status</th><th>Created by</th><th>Actions</th></tr></thead>
-        <tbody id="jobsTableBody"></tbody>
-      </table>
+      <div class="panel-tools">
+        <div class="search-box">
+          <label for="jobsSearch" class="visually-hidden">Search job postings</label>
+          <svg class="icon" aria-hidden="true"><use href="#i-search"/></svg>
+          <input type="search" id="jobsSearch" placeholder="Search job postings..." autocomplete="off" spellcheck="false">
+          <button type="button" class="search-clear" aria-label="Clear search" hidden><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Title</th><th>Category</th><th>Destination</th><th>Slots</th><th>Interview</th><th>Status</th><th>Created by</th><th>Actions</th></tr></thead>
+          <tbody id="jobsTableBody"></tbody>
+        </table>
+      </div>
+      <p class="table-count" id="jobsCount" aria-live="polite"></p>
     </div>
 
     <!-- APPLICATIONS PANEL -->
     <div class="panel" id="appsPanel">
       <div class="panel-head">
         <h2>Applications</h2>
+      </div>
+      <div class="panel-tools">
         <div class="app-filters">
           <button class="app-filter-btn active" data-app-filter="all">All</button>
           <button class="app-filter-btn" data-app-filter="domestic_helper">Domestic Helper</button>
           <button class="app-filter-btn" data-app-filter="skilled_worker">Professional / Skilled</button>
         </div>
+        <div class="search-box">
+          <label for="appsSearch" class="visually-hidden">Search applications</label>
+          <svg class="icon" aria-hidden="true"><use href="#i-search"/></svg>
+          <input type="search" id="appsSearch" placeholder="Search applications..." autocomplete="off" spellcheck="false">
+          <button type="button" class="search-clear" aria-label="Clear search" hidden><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button>
+        </div>
       </div>
-      <table>
-        <thead><tr><th>Date</th><th>Applicant</th><th>Contact</th><th>Position</th><th>Exp.</th><th>Message</th><th>Documents</th><th>Status</th><th>Actions</th></tr></thead>
-        <tbody id="appsTableBody"></tbody>
-      </table>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Date</th><th>Applicant</th><th>Contact</th><th>Position</th><th>Exp.</th><th>Message</th><th>Documents</th><th>Status</th><th>Actions</th></tr></thead>
+          <tbody id="appsTableBody"></tbody>
+        </table>
+      </div>
+      <p class="table-count" id="appsCount" aria-live="polite"></p>
     </div>
 
     <!-- DEPLOYMENT UPDATES PANEL -->
     <div class="panel" id="updatesPanel">
       <div class="panel-head">
         <h2>Deployment Updates</h2>
-        <button class="btn btn-primary btn-sm" id="newUpdateBtn">+ Add update</button>
+        <button class="btn btn-primary btn-sm" id="newUpdateBtn"><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg>Add update</button>
       </div>
-      <table>
-        <thead><tr><th>Date</th><th>Title</th><th>Photos</th><th>By</th><th>Actions</th></tr></thead>
-        <tbody id="updatesTableBody"></tbody>
-      </table>
+      <div class="panel-tools">
+        <div class="search-box">
+          <label for="updatesSearch" class="visually-hidden">Search deployment updates</label>
+          <svg class="icon" aria-hidden="true"><use href="#i-search"/></svg>
+          <input type="search" id="updatesSearch" placeholder="Search deployment updates..." autocomplete="off" spellcheck="false">
+          <button type="button" class="search-clear" aria-label="Clear search" hidden><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Date</th><th>Title</th><th>Photos</th><th>By</th><th>Actions</th></tr></thead>
+          <tbody id="updatesTableBody"></tbody>
+        </table>
+      </div>
+      <p class="table-count" id="updatesCount" aria-live="polite"></p>
     </div>
   </main>
 </div>
 
 <!-- UPDATE ADD/EDIT MODAL -->
-<div id="updateModal" style="display:none; position:fixed; inset:0; background:rgba(11,20,36,0.6); align-items:center; justify-content:center; padding:20px; z-index:100;">
-  <div class="modal-box" style="background:var(--paper); border:1.5px solid var(--navy); padding:32px; max-width:480px; width:100%;">
-    <h2 id="updateModalTitle" style="font-size:1.1rem; margin-bottom:18px;">Add update</h2>
+<div id="updateModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="updateModalTitle">
+  <div class="modal-box">
+    <div class="modal-head">
+      <h2 id="updateModalTitle">Add update</h2>
+      <button type="button" class="modal-close" data-cancel="cancelUpdateModalBtn" aria-label="Close"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button>
+    </div>
     <form id="updateForm">
       <input type="hidden" id="updateId">
-      <div class="field"><label>Title</label><input type="text" id="updateTitle" placeholder="e.g. New partner: Al Rajhi Hospital" required></div>
-      <div class="field"><label>Date</label><input type="date" id="updateDate" required></div>
-      <div class="field"><label>Details</label><textarea id="updateDescription" rows="4" placeholder="Full description of the update" required></textarea></div>
-      <div class="field">
-        <label>Photos</label>
-        <div id="photoPreview" style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:8px;"></div>
-        <input type="file" id="updatePhotos" accept="image/*" multiple>
-        <div class="form-note" id="photoUploadStatus" style="font-size:0.78rem; color:#6b7078;"></div>
+      <div class="row-2">
+        <div class="field"><label for="updateTitle">Title</label><input type="text" id="updateTitle" placeholder="e.g. New partner: Al Rajhi Hospital" required></div>
+        <div class="field"><label for="updateDate">Date</label><input type="date" id="updateDate" required></div>
       </div>
-      <div style="display:flex; gap:10px; margin-top:14px;">
-        <button type="submit" class="btn btn-primary">Save</button>
+      <div class="field"><label for="updateDescription">Details</label><textarea id="updateDescription" rows="4" placeholder="Full description of the update" required></textarea></div>
+      <div class="field">
+        <label for="updatePhotos">Photos</label>
+        <div id="photoPreview"></div>
+        <input type="file" id="updatePhotos" accept="image/*" multiple>
+        <div class="form-note" id="photoUploadStatus"></div>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn btn-danger" id="deleteUpdateBtn" style="display:none;"><svg class="icon" aria-hidden="true"><use href="#i-trash"/></svg>Delete</button>
         <button type="button" class="btn btn-outline" id="cancelUpdateModalBtn">Cancel</button>
-        <button type="button" class="btn btn-danger" id="deleteUpdateBtn" style="display:none; margin-left:auto;">Delete</button>
+        <button type="submit" class="btn btn-primary">Save</button>
       </div>
     </form>
   </div>
 </div>
 
 <!-- JOB ADD/EDIT MODAL -->
-<div id="jobModal">
+<div id="jobModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
   <div class="modal-box">
-    <h2 id="modalTitle" style="font-size:1.1rem; margin-bottom:18px;">Add job posting</h2>
+    <div class="modal-head">
+      <h2 id="modalTitle">Add job posting</h2>
+      <button type="button" class="modal-close" data-cancel="cancelModalBtn" aria-label="Close"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button>
+    </div>
     <form id="jobForm">
       <input type="hidden" id="jobId">
-      <div class="field"><label>Job title</label><input type="text" id="jTitle" required></div>
-      <div class="field"><label>Employer (optional)</label><input type="text" id="jEmployer"></div>
       <div class="row-2">
-        <div class="field"><label>Category</label>
+        <div class="field"><label for="jTitle">Job title</label><input type="text" id="jTitle" required></div>
+        <div class="field"><label for="jEmployer">Employer (optional)</label><input type="text" id="jEmployer"></div>
+      </div>
+      <div class="row-2">
+        <div class="field"><label for="jCategory">Category</label>
           <select id="jCategory" required>
             <option value="domestic_helper">Nonskilled</option>
             <option value="skilled_worker">Skilled</option>
           </select>
         </div>
-        <div class="field"><label>Destination</label>
+        <div class="field"><label for="jDestination">Destination</label>
           <select id="jDestination" required>
             <option value="">— Select —</option>
             <option value="Hong Kong">Hong Kong</option>
@@ -226,30 +498,34 @@
             <option value="Saudi Arabia">Saudi Arabia</option>
             <option value="other">Other (type below)</option>
           </select>
-          <input type="text" id="jDestinationOther" placeholder="Type destination" style="display:none; margin-top:8px;">
+          <input type="text" id="jDestinationOther" placeholder="Type destination" aria-label="Other destination" style="display:none;">
         </div>
       </div>
       <div class="row-2">
-        <div class="field"><label>Slots</label><input type="number" id="jSlots" min="1"></div>
-        <div class="field"><label>MWO code (optional)</label><input type="text" id="jMwo"></div>
+        <div class="field"><label for="jSlots">Slots</label><input type="number" id="jSlots" min="1"></div>
+        <div class="field"><label for="jMwo">MWO code (optional)</label><input type="text" id="jMwo"></div>
       </div>
-      <div class="field"><label>Interview date</label><input type="date" id="jInterviewDate"></div>
-      <div class="field" style="flex-direction:row; align-items:center; gap:8px;">
-        <input type="checkbox" id="jNonstop" style="width:auto;">
-        <label style="text-transform:none; font-weight:500;">Nonstop hiring (always accepting applicants, no fixed deadline)</label>
+      <div class="row-2">
+        <div class="field"><label for="jInterviewDate">Interview date</label><input type="date" id="jInterviewDate"></div>
+        <div class="field"><label for="jSalary">Salary / pay</label><input type="text" id="jSalary" placeholder="e.g. SAR 5,000/mo + SAR 300 food"></div>
       </div>
-      <div class="field"><label>Salary / pay</label><input type="text" id="jSalary" placeholder="e.g. SAR 5,000/mo + SAR 300 food"></div>
-      <div class="field"><label>Requirements (one per line)</label><textarea id="jRequirements" rows="4"></textarea></div>
-      <div class="field"><label>Status</label>
-        <select id="jStatus">
-          <option value="active">Active</option>
-          <option value="closed">Closed</option>
-        </select>
+      <div class="field field-check">
+        <input type="checkbox" id="jNonstop">
+        <label for="jNonstop">Nonstop hiring (always accepting applicants, no fixed deadline)</label>
       </div>
-      <div style="display:flex; gap:10px; margin-top:10px;">
-        <button type="submit" class="btn btn-primary">Save</button>
+      <div class="field"><label for="jRequirements">Requirements (one per line)</label><textarea id="jRequirements" rows="4"></textarea></div>
+      <div class="row-2">
+        <div class="field"><label for="jStatus">Status</label>
+          <select id="jStatus">
+            <option value="active">Active</option>
+            <option value="closed">Closed</option>
+          </select>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn btn-danger" id="deleteJobBtn" style="display:none;"><svg class="icon" aria-hidden="true"><use href="#i-trash"/></svg>Delete</button>
         <button type="button" class="btn btn-outline" id="cancelModalBtn">Cancel</button>
-        <button type="button" class="btn btn-danger" id="deleteJobBtn" style="display:none; margin-left:auto;">Delete</button>
+        <button type="submit" class="btn btn-primary">Save</button>
       </div>
     </form>
   </div>
@@ -426,6 +702,75 @@
     });
   });
 
+  // ---- DISPLAY HELPERS ----
+  // Escape any database or user-entered value before placing it in an HTML string,
+  // in text or inside a quoted attribute, so it is always shown as plain text.
+  const HTML_ESCAPES = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
+  function escapeHtml(value){
+    return String(value ?? '').replace(/[&<>"']/g, char => HTML_ESCAPES[char]);
+  }
+  // Only https: addresses may be used as an image source.
+  const safeUrl = url => /^https:\/\//i.test(url) ? escapeHtml(url) : '';
+
+  const icon = name => `<svg class="icon" aria-hidden="true"><use href="#i-${name}"/></svg>`;
+  // Row label shown only in the stacked card layout on small screens
+  const cellLabel = (name, text) => `<span class="cell-label">${icon(name)}${text}</span>`;
+
+  // ---- STAT CARDS (read-only, computed from the loaded rows) ----
+  function updateStats(){
+    const currentMonth = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Manila' }).slice(0, 7); // YYYY-MM
+    document.getElementById('statActiveJobs').textContent = jobsCache.filter(j => j.status === 'active').length;
+    document.getElementById('statNewApps').textContent = appsCache.filter(a => a.status === 'new').length;
+    document.getElementById('statMonthUpdates').textContent = updatesCache.filter(u => String(u.update_date).startsWith(currentMonth)).length;
+  }
+
+  // ---- SEARCH (read-only, filters the loaded rows) ----
+  // Case-insensitive; every word must appear somewhere in the given fields.
+  function matchesSearch(inputId, fields){
+    const normalize = text => text.toLowerCase().replace(/[\u2018\u2019]/g, "'");
+    const text = normalize(fields.filter(Boolean).join('\n'));
+    return normalize(document.getElementById(inputId).value).split(/\s+/).every(word => text.includes(word));
+  }
+
+  function setUpSearch(inputId, render){
+    const input = document.getElementById(inputId);
+    const clearBtn = input.parentElement.querySelector('.search-clear');
+    let timer;
+    const clear = () => {
+      clearTimeout(timer);
+      input.value = '';
+      clearBtn.hidden = true;
+      render();
+      input.focus();
+    };
+    input.addEventListener('input', () => {
+      clearBtn.hidden = !input.value;
+      clearTimeout(timer);
+      timer = setTimeout(render, 200);
+    });
+    input.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && input.value){
+        e.preventDefault();
+        clear();
+      }
+    });
+    clearBtn.addEventListener('click', clear);
+  }
+  // Render only when there are rows, so a loading or error state is left alone.
+  setUpSearch('jobsSearch', () => { if (jobsCache.length) renderJobs(); });
+  setUpSearch('appsSearch', () => { if (appsCache.length) renderApplications(); });
+  setUpSearch('updatesSearch', () => { if (updatesCache.length) renderUpdates(); });
+
+  // The × in a modal does exactly what its Cancel button does.
+  document.querySelectorAll('.modal-close').forEach(btn => {
+    btn.addEventListener('click', () => document.getElementById(btn.dataset.cancel).click());
+  });
+
+  // Keep the status pill color in step with the chosen value.
+  document.getElementById('appsTableBody').addEventListener('change', (e) => {
+    if (e.target.matches('.status-select')) e.target.dataset.status = e.target.value;
+  });
+
   // ---- JOBS ----
   let jobsCache = [];
   const categoryLabel = { domestic_helper: "Nonskilled", skilled_worker: "Skilled" };
@@ -433,20 +778,29 @@
   async function loadJobs(){
     const { data, error } = await sb.from('jobs').select('*').order('category', { ascending: false }).order('title', { ascending: true });
     const tbody = document.getElementById('jobsTableBody');
-    if (error){ tbody.innerHTML = `<tr><td colspan="8" class="empty-note">Could not load jobs.</td></tr>`; return; }
+    if (error){ tbody.innerHTML = `<tr class="empty-row"><td colspan="8" class="empty-note">Could not load jobs.</td></tr>`; document.getElementById('jobsCount').textContent = ''; return; }
     jobsCache = data || [];
-    if (jobsCache.length === 0){ tbody.innerHTML = `<tr><td colspan="8" class="empty-note">No job postings yet.</td></tr>`; return; }
+    renderJobs();
+  }
 
-    tbody.innerHTML = jobsCache.map(job => `
+  function renderJobs(){
+    const tbody = document.getElementById('jobsTableBody');
+    updateStats();
+    const list = jobsCache.filter(job => matchesSearch('jobsSearch', [job.title, categoryLabel[job.category], job.category, job.destination, nameOf(job.created_by)]));
+    document.getElementById('jobsCount').textContent = `Showing ${list.length} of ${jobsCache.length} job postings`;
+    if (jobsCache.length === 0){ tbody.innerHTML = `<tr class="empty-row"><td colspan="8" class="empty-note">No job postings yet.</td></tr>`; return; }
+    if (list.length === 0){ tbody.innerHTML = `<tr class="empty-row"><td colspan="8" class="empty-note">No job postings match your search.</td></tr>`; return; }
+
+    tbody.innerHTML = list.map(job => `
       <tr>
-        <td><strong>${job.title}</strong></td>
-        <td>${categoryLabel[job.category] || job.category}</td>
-        <td>${job.destination}</td>
-        <td>${job.slots ?? '—'}</td>
-        <td>${job.interview_date ? new Date(job.interview_date).toLocaleDateString() : '—'}</td>
-        <td><span class="badge badge-${job.status}">${job.status}</span></td>
-        <td style="font-size:0.82rem;">${nameOf(job.created_by)}</td>
-        <td><button class="btn btn-outline btn-sm edit-job-btn" data-id="${job.id}">Edit</button></td>
+        <td class="cell-main"><strong>${escapeHtml(job.title)}</strong></td>
+        <td class="cell-row cell-first">${cellLabel('tag', 'Category')}<span><span class="pill">${escapeHtml(categoryLabel[job.category] || job.category)}</span></span></td>
+        <td class="cell-row">${cellLabel('pin', 'Destination')}<span>${escapeHtml(job.destination)}</span></td>
+        <td class="cell-row">${cellLabel('users', 'Slots')}<span>${escapeHtml(job.slots ?? '—')}</span></td>
+        <td class="cell-row">${cellLabel('calendar', 'Interview')}<span>${job.interview_date ? new Date(job.interview_date).toLocaleDateString() : '—'}</span></td>
+        <td class="cell-status"><span class="badge badge-${escapeHtml(job.status)}">${escapeHtml(job.status)}</span></td>
+        <td class="cell-row">${cellLabel('user', 'Created by')}<span>${escapeHtml(nameOf(job.created_by))}</span></td>
+        <td class="cell-buttons"><button class="btn btn-outline btn-sm edit-job-btn" data-id="${escapeHtml(job.id)}">${icon('pencil')}Edit</button></td>
       </tr>
     `).join('');
 
@@ -556,13 +910,14 @@
   async function loadApplications(){
     const { data, error } = await sb.from('applications').select('*').order('created_at', { ascending: false });
     const tbody = document.getElementById('appsTableBody');
-    if (error){ tbody.innerHTML = `<tr><td colspan="9" class="empty-note">Could not load applications.</td></tr>`; return; }
+    if (error){ tbody.innerHTML = `<tr class="empty-row"><td colspan="9" class="empty-note">Could not load applications.</td></tr>`; document.getElementById('appsCount').textContent = ''; return; }
     appsCache = data || [];
     renderApplications();
   }
 
   function renderApplications(){
     const tbody = document.getElementById('appsTableBody');
+    updateStats();
 
     let list = appsCache;
     if (currentAppFilter !== 'all'){
@@ -572,34 +927,37 @@
       });
     }
 
-    if (list.length === 0){ tbody.innerHTML = `<tr><td colspan="9" class="empty-note">No applications found.</td></tr>`; return; }
+    const inCategory = list.length;
+    list = list.filter(app => matchesSearch('appsSearch', [app.full_name, app.contact_number, app.email, app.job_title_snapshot, app.message]));
+    document.getElementById('appsCount').textContent = `Showing ${list.length} of ${appsCache.length} applications`;
+
+    if (list.length === 0){ tbody.innerHTML = `<tr class="empty-row"><td colspan="9" class="empty-note">${inCategory ? 'No applications match your search.' : 'No applications found.'}</td></tr>`; return; }
 
     tbody.innerHTML = list.map(app => `
       <tr>
-        <td class="mono" style="font-size:0.76rem;">${new Date(app.created_at).toLocaleDateString()}</td>
-        <td><strong>${app.full_name}</strong></td>
-        <td>${app.contact_number}${app.email ? '<br><span style="font-size:0.76rem; color:#888;">' + app.email + '</span>' : ''}</td>
-        <td>${app.job_title_snapshot || '—'}</td>
-        <td>${app.experience || '—'}</td>
-        <td style="max-width:160px; font-size:0.82rem;" title="${(app.message || '').replace(/"/g,'&quot;')}">${app.message || '—'}</td>
-        <td>
-          ${app.cv_path ? `<button class="btn btn-outline btn-sm view-cv-btn" data-path="${app.cv_path}">CV</button><br>` : ''}
-          ${app.passport_path ? `<button class="btn btn-outline btn-sm view-passport-btn" data-path="${app.passport_path}" style="margin-top:4px;">Passport</button>` : ''}
-          ${(!app.cv_path && !app.passport_path) ? '—' : ''}
-        </td>
-        <td>
-          <select class="status-select" data-id="${app.id}">
+        <td class="cell-date nowrap">${new Date(app.created_at).toLocaleDateString()}</td>
+        <td class="cell-main"><svg class="icon cell-avatar" aria-hidden="true"><use href="#i-user"/></svg><div><strong>${escapeHtml(app.full_name)}</strong>${app.email ? `<span class="sub-text">${escapeHtml(app.email)}</span>` : ''}</div></td>
+        <td class="cell-row cell-first">${cellLabel('phone', 'Contact')}<span class="nowrap">${escapeHtml(app.contact_number)}</span></td>
+        <td class="cell-row">${cellLabel('briefcase', 'Position')}<span>${escapeHtml(app.job_title_snapshot || '—')}</span></td>
+        <td class="cell-row">${cellLabel('award', 'Experience')}<span>${escapeHtml(app.experience || '—')}</span></td>
+        <td class="cell-row cell-message" title="${escapeHtml(app.message)}">${cellLabel('message', 'Message')}<span>${escapeHtml(app.message || '—')}</span></td>
+        ${(app.cv_path || app.passport_path) ? `<td class="cell-buttons"><div class="btn-stack">
+          ${app.cv_path ? `<button class="btn btn-outline btn-sm view-cv-btn" data-path="${escapeHtml(app.cv_path)}">${icon('file')}CV</button>` : ''}
+          ${app.passport_path ? `<button class="btn btn-outline btn-sm view-passport-btn" data-path="${escapeHtml(app.passport_path)}">${icon('passport')}Passport</button>` : ''}
+        </div></td>` : `<td class="cell-row">${cellLabel('file', 'Documents')}<span>—</span></td>`}
+        <td class="cell-status">
+          <select class="status-select" data-id="${escapeHtml(app.id)}" data-status="${escapeHtml(app.status)}" aria-label="Application status">
             <option value="new" ${app.status==='new'?'selected':''}>New</option>
             <option value="contacted" ${app.status==='contacted'?'selected':''}>Contacted</option>
             <option value="hired" ${app.status==='hired'?'selected':''}>Hired</option>
             <option value="rejected" ${app.status==='rejected'?'selected':''}>Rejected</option>
           </select>
-          <div style="font-size:0.72rem; color:#6b7078; margin-top:4px;">by ${app.status_updated_by ? nameOf(app.status_updated_by) : '—'}</div>
+          <div class="status-by">by ${escapeHtml(app.status_updated_by ? nameOf(app.status_updated_by) : '—')}</div>
         </td>
-        <td>
-          ${(app.cv_path || app.passport_path) ? `<button class="btn btn-danger btn-sm delete-files-btn" data-id="${app.id}" data-cv="${app.cv_path||''}" data-passport="${app.passport_path||''}">Delete files</button><br>` : ''}
-          <button class="btn btn-danger btn-sm delete-app-btn" data-id="${app.id}" data-name="${app.full_name}" data-cv="${app.cv_path||''}" data-passport="${app.passport_path||''}" style="margin-top:4px;">Delete all</button>
-        </td>
+        <td class="cell-buttons"><div class="btn-stack">
+          ${(app.cv_path || app.passport_path) ? `<button class="btn btn-danger btn-sm delete-files-btn" data-id="${escapeHtml(app.id)}" data-cv="${escapeHtml(app.cv_path||'')}" data-passport="${escapeHtml(app.passport_path||'')}">${icon('trash')}Delete files</button>` : ''}
+          <button class="btn btn-danger btn-sm delete-app-btn" data-id="${escapeHtml(app.id)}" data-name="${escapeHtml(app.full_name)}" data-cv="${escapeHtml(app.cv_path||'')}" data-passport="${escapeHtml(app.passport_path||'')}">${icon('trash')}Delete all</button>
+        </div></td>
       </tr>
     `).join('');
 
@@ -667,17 +1025,27 @@
   async function loadUpdates(){
     const { data, error } = await sb.from('deployment_updates').select('*').order('update_date', { ascending: false });
     const tbody = document.getElementById('updatesTableBody');
-    if (error){ tbody.innerHTML = `<tr><td colspan="5" class="empty-note">Could not load updates.</td></tr>`; return; }
+    if (error){ tbody.innerHTML = `<tr class="empty-row"><td colspan="5" class="empty-note">Could not load updates.</td></tr>`; document.getElementById('updatesCount').textContent = ''; return; }
     updatesCache = data || [];
-    if (updatesCache.length === 0){ tbody.innerHTML = `<tr><td colspan="5" class="empty-note">No updates yet.</td></tr>`; return; }
+    renderUpdates();
+  }
 
-    tbody.innerHTML = updatesCache.map(u => `
+  function renderUpdates(){
+    const tbody = document.getElementById('updatesTableBody');
+    updateStats();
+    // The date can be searched as displayed, as YYYY-MM-DD, or by month name.
+    const list = updatesCache.filter(u => matchesSearch('updatesSearch', [u.title, u.update_date, new Date(u.update_date).toLocaleDateString(), new Date(u.update_date).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' }), nameOf(u.created_by)]));
+    document.getElementById('updatesCount').textContent = `Showing ${list.length} of ${updatesCache.length} updates`;
+    if (updatesCache.length === 0){ tbody.innerHTML = `<tr class="empty-row"><td colspan="5" class="empty-note">No updates yet.</td></tr>`; return; }
+    if (list.length === 0){ tbody.innerHTML = `<tr class="empty-row"><td colspan="5" class="empty-note">No updates match your search.</td></tr>`; return; }
+
+    tbody.innerHTML = list.map(u => `
       <tr>
-        <td class="mono" style="font-size:0.76rem;">${new Date(u.update_date).toLocaleDateString()}</td>
-        <td><strong>${u.title || '—'}</strong></td>
-        <td>${(u.photo_paths || []).length}</td>
-        <td style="font-size:0.82rem;">${nameOf(u.created_by)}</td>
-        <td><button class="btn btn-outline btn-sm edit-update-btn" data-id="${u.id}">Edit</button></td>
+        <td class="cell-date nowrap">${new Date(u.update_date).toLocaleDateString()}</td>
+        <td class="cell-main"><strong>${escapeHtml(u.title || '—')}</strong></td>
+        <td class="cell-row cell-first">${cellLabel('image', 'Photos')}<span class="photo-count">${icon('image')}${escapeHtml((u.photo_paths || []).length)}</span></td>
+        <td class="cell-row">${cellLabel('user', 'By')}<span>${escapeHtml(nameOf(u.created_by))}</span></td>
+        <td class="cell-buttons"><button class="btn btn-outline btn-sm edit-update-btn" data-id="${escapeHtml(u.id)}">${icon('pencil')}Edit</button></td>
       </tr>
     `).join('');
 
@@ -719,9 +1087,9 @@
     preview.innerHTML = currentPhotoPaths.map((path, i) => {
       const url = sb.storage.from('deployment-photos').getPublicUrl(path).data.publicUrl;
       return `
-        <div style="position:relative;">
-          <img src="${url}" style="width:64px; height:64px; object-fit:cover; border:1.5px solid var(--navy);">
-          <button type="button" class="remove-photo-btn" data-index="${i}" style="position:absolute; top:-6px; right:-6px; background:var(--stamp); color:white; border:none; width:18px; height:18px; border-radius:50%; font-size:11px; cursor:pointer; line-height:1;">×</button>
+        <div class="photo-thumb">
+          <img src="${safeUrl(url)}" alt="Photo ${i + 1}">
+          <button type="button" class="remove-photo-btn" data-index="${i}" aria-label="Remove photo ${i + 1}">×</button>
         </div>
       `;
     }).join('');

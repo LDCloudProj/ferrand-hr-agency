@@ -555,6 +555,13 @@
   const categoryLabel = { domestic_helper: "Nonskilled", skilled_worker: "Skilled" };
   const categoryTagClass = { domestic_helper: "tag-dh", skilled_worker: "tag-skilled" };
 
+  // Escape any database or user-entered value before placing it in an HTML string,
+  // in text or inside a quoted attribute, so it is always shown as plain text.
+  const HTML_ESCAPES = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
+  function escapeHtml(value){
+    return String(value ?? '').replace(/[&<>"']/g, char => HTML_ESCAPES[char]);
+  }
+
   // Inline icon from the SVG sprite at the top of the page
   const icon = name => `<svg class="icon" aria-hidden="true"><use href="#i-${name}"/></svg>`;
 
@@ -613,22 +620,22 @@
       return `
         <div class="job-card">
           <div class="job-tags">
-            <span class="job-tag ${categoryTagClass[job.category] || 'tag-skilled'}">${categoryLabel[job.category] || job.category}</span>
+            <span class="job-tag ${categoryTagClass[job.category] || 'tag-skilled'}">${escapeHtml(categoryLabel[job.category] || job.category)}</span>
             ${job.nonstop_hiring ? `<span class="job-tag tag-nonstop">Nonstop Hiring</span>` : ''}
-            ${job.mwo_code ? `<span class="job-tag tag-mwo">MWO ${job.mwo_code}</span>` : ''}
+            ${job.mwo_code ? `<span class="job-tag tag-mwo">MWO ${escapeHtml(job.mwo_code)}</span>` : ''}
           </div>
-          <div class="job-stub">${icon('pin')}<span class="dest">${job.destination}</span></div>
+          <div class="job-stub">${icon('pin')}<span class="dest">${escapeHtml(job.destination)}</span></div>
           <div class="job-main">
-            <h3>${job.title}</h3>
-            ${job.employer ? `<div class="employer job-row">${icon('building')}<span>${job.employer}</span></div>` : ''}
-            ${job.salary ? `<div class="job-salary job-row">${icon('coins')}<span>${job.salary}</span></div>` : ''}
+            <h3>${escapeHtml(job.title)}</h3>
+            ${job.employer ? `<div class="employer job-row">${icon('building')}<span>${escapeHtml(job.employer)}</span></div>` : ''}
+            ${job.salary ? `<div class="job-salary job-row">${icon('coins')}<span>${escapeHtml(job.salary)}</span></div>` : ''}
             ${job.slots || job.interview_date ? `<div class="job-meta">
-              ${job.slots ? `<div class="job-row">${icon('users')}<span>${job.slots} slot${job.slots > 1 ? 's' : ''} available</span></div>` : ''}
+              ${job.slots ? `<div class="job-row">${icon('users')}<span>${escapeHtml(job.slots)} slot${job.slots > 1 ? 's' : ''} available</span></div>` : ''}
               ${job.interview_date ? `<div class="job-row">${icon('calendar')}<span>Interview: ${new Date(job.interview_date).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })}</span></div>` : ''}
             </div>` : ''}
-            ${reqs.length ? `<ul class="job-list">${reqs.map(r => `<li>${r}</li>`).join('')}</ul>` : ''}
+            ${reqs.length ? `<ul class="job-list">${reqs.map(r => `<li>${escapeHtml(r)}</li>`).join('')}</ul>` : ''}
           </div>
-          <div class="job-apply"><a href="#apply" data-job-id="${job.id}" class="apply-link btn btn-primary">Apply for this role ${icon('arrow')}</a></div>
+          <div class="job-apply"><a href="#apply" data-job-id="${escapeHtml(job.id)}" class="apply-link btn btn-primary">Apply for this role ${icon('arrow')}</a></div>
         </div>
       `;
     }).join('');
@@ -643,7 +650,7 @@
   function populatePositionDropdown(){
     const select = document.getElementById('fposition');
     select.innerHTML = '<option value="">— Select a position —</option>' +
-      allJobs.map(job => `<option value="${job.id}">${job.title} — ${job.destination}</option>`).join('') +
+      allJobs.map(job => `<option value="${escapeHtml(job.id)}">${escapeHtml(job.title)} — ${escapeHtml(job.destination)}</option>`).join('') +
       '<option value="other">Other / not listed above</option>';
   }
 
