@@ -345,13 +345,13 @@
 
 <header>
   <div class="nav-wrap">
-    <div class="brand">
+    <a class="brand" href="/">
       <div class="logo-tile"><img src="logo.png?v=2" alt="Ferrand logo" width="60" height="34"></div>
       <div>
         <div class="name">FERRAND <span>HR</span> International</div>
         <div class="tag">Human Resources &amp; Overseas Placement</div>
       </div>
-    </div>
+    </a>
     <button type="button" class="nav-toggle" id="navToggle" aria-label="Menu" aria-expanded="false" aria-controls="siteNav">
       <svg class="icon icon-open" aria-hidden="true"><use href="#i-menu"/></svg>
       <svg class="icon icon-close" aria-hidden="true"><use href="#i-close"/></svg>
@@ -727,7 +727,7 @@
     document.getElementById('applyForm').reset();
   });
 
-  loadJobs();
+  const jobsReady = loadJobs();
 
   // ---- Job search ----
   const jobSearch = document.getElementById('jobSearch');
@@ -974,12 +974,44 @@
 
   // Clean up the URL after landing on a section, so the address bar
   // shows the plain root URL on refresh/share instead of keeping #hash.
-  if (window.location.hash) {
-    window.addEventListener('load', () => {
-      setTimeout(() => {
-        history.replaceState(null, '', window.location.pathname);
-      }, 600);
+  // It waits until the page has stopped scrolling, so it never interrupts the scroll.
+  let cleanUpTimer;
+  function cleanUpHash(){
+    clearTimeout(cleanUpTimer);
+    if (!window.location.hash) return;
+    cleanUpTimer = setTimeout(() => {
+      history.replaceState(null, '', window.location.pathname);
+    }, 600);
+  }
+  function startHashCleanUp(){
+    window.addEventListener('hashchange', cleanUpHash);
+    window.addEventListener('scroll', cleanUpHash, { passive: true });
+    cleanUpHash();
+  }
+
+  // When arriving on a section link such as /#contact, the browser starts scrolling
+  // before the job cards have loaded, and the cards then push the section down the page.
+  // So once the page has its final height, hold the section in place for a moment
+  // (the browser's own scroll may still be running), then clean up the URL.
+  const landingSection = document.getElementById(window.location.hash.slice(1));
+  if (landingSection) {
+    let visitorMoved = false; // never pull back someone who has started scrolling
+    ['wheel', 'touchstart', 'pointerdown', 'keydown'].forEach(type => {
+      window.addEventListener(type, () => { visitorMoved = true; }, { once: true, passive: true });
     });
+    const pageLoaded = new Promise(resolve => window.addEventListener('load', resolve));
+    Promise.allSettled([pageLoaded, jobsReady, document.fonts.ready]).then(() => {
+      const holdUntil = performance.now() + 500;
+      const holdSection = () => {
+        if (visitorMoved) return;
+        landingSection.scrollIntoView({ behavior: 'instant' });
+        if (performance.now() < holdUntil) requestAnimationFrame(holdSection);
+      };
+      holdSection();
+      startHashCleanUp();
+    });
+  } else {
+    startHashCleanUp();
   }
 </script>
 

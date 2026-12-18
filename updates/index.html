@@ -7,81 +7,262 @@
 <link rel="icon" type="image/png" href="../favicon-32.png?v=2">
 <link rel="apple-touch-icon" href="../apple-touch-icon.png?v=2">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;0,9..144,700;1,9..144,500&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
+  /* Design tokens, header, controls and footer are copied from the homepage (index.html); keep both in step. */
   :root{
-    --navy:#3A3A3C; --navy-deep:#242426; --cream:#F2F2F0; --paper:#FAFAF9;
-    --stamp:#C2410C; --gold:#F15A24; --teal:#2F8F5B; --ink:#232A33; --line:rgba(21,34,56,0.18);
+    /* Brand colors */
+    --navy:#3A3A3C;       /* charcoal */
+    --gold:#F15A24;       /* orange */
+    --slate:#79746C;      /* warm gray */
+    --paper:#F8F7F4;      /* off-white */
+    /* Tints and shades */
+    --navy-deep:#242426;
+    --stamp:#B43A0C;      /* darker orange, readable as small text on light backgrounds */
+    --gold-tint:#FDE9E1;
+    --slate-dark:#5C5851;
+    --line:#E3E0DA;
+    --field-line:#928D85;
+    --on-orange:var(--navy-deep); /* text on orange: charcoal passes WCAG AA, white does not */
+    --radius:16px;
   }
   *{box-sizing:border-box; margin:0; padding:0;}
-  html{scroll-behavior:smooth;}
-  body{font-family:'IBM Plex Sans', sans-serif; background:var(--paper); color:var(--ink); line-height:1.5;}
-  h1,h2,h3{font-family:'Fraunces', serif; font-weight:700; color:var(--navy);}
+  html{-webkit-text-size-adjust:100%;}
+  body{font-family:'Plus Jakarta Sans', system-ui, sans-serif; background:var(--paper); color:var(--navy-deep); line-height:1.55;}
+  h1,h2,h3{font-weight:800; line-height:1.15; letter-spacing:-0.025em;}
   a{color:inherit; text-decoration:none;}
-
-  header{position:sticky; top:0; z-index:50; background:var(--navy); border-bottom:3px solid var(--gold);}
-  .nav-wrap{max-width:1100px; margin:0 auto; padding:16px 24px; display:flex; align-items:center; justify-content:space-between;}
-  .brand{color:var(--cream);}
-  .brand .name{font-family:'Fraunces', serif; font-weight:700; font-size:1.3rem;}
-  .brand .tag{font-family:'IBM Plex Mono', monospace; font-size:0.62rem; color:var(--gold); letter-spacing:0.12em; text-transform:uppercase;}
-  nav{display:flex; gap:26px;}
-  nav a{color:var(--cream); font-size:0.9rem; font-weight:500; opacity:0.85;}
-  nav a:hover, nav a.current{opacity:1; color:var(--gold);}
-  @media (max-width:640px){ nav{gap:14px;} nav a{font-size:0.78rem;} }
-
-  .page-head{background:var(--navy); color:var(--cream); padding:48px 24px;}
-  .page-head-inner{max-width:900px; margin:0 auto;}
-  .eyebrow{font-family:'IBM Plex Mono', monospace; font-size:0.72rem; letter-spacing:0.14em; color:var(--gold); text-transform:uppercase; margin-bottom:14px;}
-  .page-head h1{font-size:2rem; color:var(--paper);}
-  .page-head p{margin-top:12px; color:rgba(245,239,225,0.8); font-size:1rem; max-width:600px;}
-
-  main{max-width:900px; margin:0 auto; padding:48px 24px;}
-  .empty-note{color:#6b7078; font-size:0.95rem;}
-
-  .update-card{border:1.5px solid var(--navy); background:var(--paper); margin-bottom:32px; padding:28px 26px;}
-  .update-date{font-family:'IBM Plex Mono', monospace; font-size:0.72rem; letter-spacing:0.05em; text-transform:uppercase; color:var(--stamp); margin-bottom:8px;}
-  .update-title{font-size:1.35rem; margin-bottom:12px;}
-  .update-desc{font-size:0.96rem; color:var(--ink); white-space:pre-wrap; margin-bottom:18px;}
-  .update-photos{display:grid; grid-template-columns:repeat(auto-fill, minmax(140px, 1fr)); gap:10px;}
-  .update-photos img{width:100%; height:140px; object-fit:cover; border:1px solid var(--line); cursor:pointer;}
-
-  #lightbox{display:none; position:fixed; inset:0; background:rgba(11,20,36,0.9); align-items:center; justify-content:center; z-index:200; padding:24px;}
-  #lightbox img{max-width:100%; max-height:90vh; border:2px solid var(--gold);}
-  #lightbox .close-btn{position:absolute; top:24px; right:32px; color:var(--cream); font-size:2rem; cursor:pointer; font-family:sans-serif;}
-
-  footer{background:var(--navy-deep); color:rgba(245,239,225,0.7); padding:32px 24px; text-align:center; font-size:0.82rem;}
-
-  /* ===== Mobile fixes ===== */
-  html, body{overflow-x:hidden; max-width:100%;}
   img{max-width:100%;}
+  button{font:inherit;}
+  .icon{width:1.25em; height:1.25em; flex-shrink:0; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round;}
+  .sprite{position:absolute; width:0; height:0; overflow:hidden;}
+  :focus-visible{outline:3px solid var(--stamp); outline-offset:3px;}
+  footer :focus-visible{outline-color:#fff;}
 
-  @media (max-width:700px){
-    .nav-wrap{flex-direction:column; align-items:flex-start; gap:14px; padding:14px 20px;}
-    nav{flex-wrap:wrap; gap:10px 16px; width:100%;}
-    .page-head{padding:36px 20px;}
-    .page-head h1{font-size:1.6rem;}
-    main{padding:36px 20px;}
-    .update-card{padding:22px 18px;}
+  /* ===== Header ===== */
+  header{position:sticky; top:0; z-index:50; background:var(--paper); border-bottom:1px solid var(--line);}
+  .nav-wrap{max-width:1248px; margin:0 auto; padding:12px 24px; display:flex; align-items:center; justify-content:space-between; gap:16px; position:relative;}
+  .brand{display:flex; align-items:center; gap:12px; min-width:0;}
+  /* The logo file has white lettering, so it sits on a charcoal tile in the light header. */
+  .logo-tile{background:var(--navy); border-radius:10px; padding:7px 9px; display:flex; flex-shrink:0;}
+  .logo-tile img{height:34px; width:auto; display:block;}
+  .brand .name{font-weight:800; font-size:1.12rem; line-height:1.25; letter-spacing:-0.02em;}
+  .brand .name span{color:var(--stamp);}
+  .brand .tag{font-size:0.75rem; line-height:1.35; color:var(--slate-dark); font-weight:500;}
+  nav{display:flex; align-items:center; gap:28px;}
+  nav a{font-size:0.95rem; font-weight:600; white-space:nowrap; padding:6px 0;}
+  nav a:hover{color:var(--stamp);}
+  nav a.nav-apply{background:var(--gold); color:var(--on-orange); font-weight:700; padding:10px 24px; border-radius:999px;}
+  nav a.nav-apply:hover{background:#F47648; color:var(--on-orange);}
+  .nav-toggle{display:none; width:44px; height:44px; flex-shrink:0; align-items:center; justify-content:center; background:transparent; border:0; border-radius:10px; color:var(--navy-deep); cursor:pointer;}
+  .nav-toggle .icon{width:28px; height:28px;}
+  .nav-toggle .icon-close, .nav-toggle[aria-expanded="true"] .icon-open{display:none;}
+  .nav-toggle[aria-expanded="true"] .icon-close{display:block;}
+
+  /* ===== Buttons ===== */
+  .btn{display:inline-flex; align-items:center; justify-content:center; gap:12px; padding:14px 28px; border-radius:999px; font-weight:700; font-size:1rem; line-height:1.3; border:2px solid transparent; cursor:pointer; transition:background 0.15s, color 0.15s, border-color 0.15s;}
+  nav a.current{color:var(--stamp); box-shadow:0 3px 0 var(--gold);}
+
+  /* ===== Page head ===== */
+  .page-head{background:var(--navy); color:#fff; padding:52px 24px;}
+  .page-head-inner{max-width:1200px; margin:0 auto; display:flex; align-items:center; justify-content:space-between; gap:40px;}
+  .page-head .eyebrow{font-size:1.05rem; font-weight:700; color:#FF7A48; margin-bottom:8px;}
+  .page-head h1{font-size:clamp(1.9rem, 4.2vw, 3rem);}
+  .page-head p{margin-top:12px; max-width:720px; font-size:1.08rem; color:rgba(255,255,255,0.88);}
+  .page-head :focus-visible{outline-color:#fff;}
+  .flight-path{flex:0 0 320px; height:auto; fill:none; stroke:rgba(255,255,255,0.85); stroke-width:2; stroke-linecap:round; stroke-linejoin:round;}
+
+  /* ===== Controls ===== */
+  main{max-width:1248px; margin:0 auto; padding:36px 24px 72px; min-height:50vh;}
+
+  /* ===== Update cards ===== */
+  #updatesList{display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:24px;}
+  .update-card{display:flex; flex-direction:column; min-width:0; padding:10px 10px 22px; background:#fff; border:1.5px solid transparent; border-radius:20px; box-shadow:0 2px 14px rgba(36,36,38,0.10); transition:transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;}
+  .update-card:hover, .update-card:focus-within{border-color:var(--gold); box-shadow:0 14px 30px rgba(36,36,38,0.15); transform:translateY(-4px);}
+  .update-photos{position:relative; display:block; width:100%; aspect-ratio:4 / 5; max-height:520px; padding:0; border:0; border-radius:13px; overflow:hidden; background:#ECEAE5; cursor:pointer;}
+  /* The whole photo is always shown; a blurred, darkened copy of it fills the rest of the frame. */
+  .update-photos img{position:absolute; inset:0; display:block; width:100%; height:100%; object-fit:contain;}
+  .update-photos .photo-backdrop{object-fit:cover; filter:blur(16px) brightness(0.6); transform:scale(1.15);}
+  .photo-badge{position:absolute; top:10px; right:10px; display:inline-flex; align-items:center; gap:8px; padding:6px 13px; border-radius:999px; background:rgba(36,36,38,0.88); color:#fff; font-size:0.85rem; font-weight:600; line-height:1.4;}
+  .update-body{padding:16px 10px 0; overflow-wrap:anywhere;}
+  .update-meta{display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px 12px; margin-bottom:12px;}
+  .update-date{display:inline-flex; align-items:center; gap:9px; font-size:0.93rem; font-weight:500; color:var(--slate-dark);}
+  .update-date .icon{color:var(--slate);}
+  .update-places{display:flex; flex-wrap:wrap; gap:6px;}
+  .update-place{padding:4px 13px; border-radius:999px; background:var(--gold-tint); color:#A2330A; font-size:0.83rem; font-weight:700; line-height:1.4;}
+  .update-title{font-size:1.3rem; line-height:1.25; text-transform:uppercase;}
+  .update-desc{margin-top:8px; font-size:0.96rem; color:var(--slate-dark); white-space:pre-wrap;}
+
+  .empty-note{grid-column:1 / -1; padding:24px 0; color:var(--slate-dark);}
+  .loading-note{display:flex; align-items:center; justify-content:center; gap:14px; padding:72px 0; font-weight:600;}
+  .loading-note::before{content:""; width:26px; height:26px; border:3px solid var(--line); border-top-color:var(--gold); border-radius:50%; animation:spin 0.9s linear infinite;}
+  @keyframes spin{to{transform:rotate(360deg);}}
+  .no-results{display:flex; align-items:center; justify-content:center; gap:36px; max-width:680px; margin:24px auto 0; padding:36px 28px; background:#fff; border:1.5px solid #B9B5AD; border-radius:var(--radius);}
+  .no-results > .icon{width:84px; height:84px; stroke-width:1.2;}
+  .no-results .rays{stroke:var(--gold);}
+  .no-results h2{font-size:1.4rem;}
+  .no-results p{margin:6px 0 16px; color:var(--slate-dark);}
+  .btn-outline{padding:10px 24px; border-color:var(--gold); background:#fff; color:var(--stamp);}
+  .btn-outline:hover{background:var(--gold-tint);}
+
+  /* ===== Lightbox ===== */
+  #lightbox{display:none; position:fixed; inset:0; z-index:200; flex-direction:column; align-items:center; gap:16px; padding:24px; background:rgba(16,16,18,0.94); color:#fff;}
+  #lightbox :focus-visible{outline-color:#fff;}
+  .lightbox-head{display:flex; align-items:flex-start; justify-content:space-between; gap:20px; width:100%; max-width:1100px;}
+  .lightbox-text{min-width:0; max-height:24vh; overflow-y:auto; overflow-wrap:anywhere;}
+  #lightboxTitle{font-size:clamp(1.2rem, 3vw, 2rem); text-transform:uppercase;}
+  #lightboxCaption{margin-top:6px; white-space:pre-wrap; color:rgba(255,255,255,0.88);}
+  .lightbox-btn{flex-shrink:0; display:flex; align-items:center; justify-content:center; width:52px; height:52px; border:2px solid rgba(255,255,255,0.85); border-radius:50%; background:rgba(36,36,38,0.7); color:#fff; cursor:pointer;}
+  .lightbox-btn:hover{background:#fff; color:var(--navy-deep);}
+  .lightbox-btn .icon{width:26px; height:26px;}
+  #lightbox .close-btn{border-color:transparent; background:transparent;}
+  #lightbox .close-btn:hover{background:rgba(255,255,255,0.16); color:#fff;}
+  .lightbox-stage{flex:1; min-height:0; width:100%; max-width:1100px; display:flex; align-items:center; justify-content:center; gap:24px; touch-action:pan-y pinch-zoom;}
+  .lightbox-frame{flex:1; min-width:0; height:100%; display:flex; align-items:center; justify-content:center;}
+  #lightboxImg{max-width:100%; max-height:100%; object-fit:contain; border-radius:14px; user-select:none; -webkit-user-drag:none;}
+  .lightbox-count{font-size:1.05rem; font-weight:700;}
+  .lightbox-thumbs{display:flex; gap:12px; max-width:100%; overflow-x:auto; padding:6px;}
+  .lightbox-thumb{flex-shrink:0; width:104px; height:70px; padding:0; border:3px solid rgba(255,255,255,0.7); border-radius:11px; overflow:hidden; background:#3A3A3C; cursor:pointer;}
+  .lightbox-thumb[aria-current="true"]{border-color:var(--gold);}
+  .lightbox-thumb img{display:block; width:100%; height:100%; object-fit:contain;}
+
+  .visually-hidden{position:absolute; width:1px; height:1px; margin:-1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap;}
+  [hidden]{display:none !important;}
+
+  .job-controls{display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:16px 24px;}
+  .filter-bar{display:flex; gap:12px; flex-wrap:wrap;}
+  .job-search{position:relative; flex:0 1 400px; min-width:0;}
+  .job-search > .icon{position:absolute; left:17px; top:50%; width:20px; height:20px; margin-top:-10px; color:var(--slate); pointer-events:none;}
+  .job-search input{width:100%; height:46px; padding:0 48px 0 46px; border:1.5px solid var(--field-line); border-radius:999px; background:#fff; color:var(--navy-deep); font-family:inherit; font-size:1rem; appearance:none; -webkit-appearance:none;}
+  .job-search input::-webkit-search-cancel-button{display:none;}
+  .job-search input::placeholder{color:#716D66; opacity:1; font-size:0.92rem;}
+  .job-search input:placeholder-shown{padding-right:16px; text-overflow:ellipsis;}
+  .job-search input:focus{outline:3px solid rgba(241,90,36,0.35); outline-offset:0; border-color:var(--stamp);}
+  .search-clear{position:absolute; right:1px; top:1px; width:44px; height:44px; display:flex; align-items:center; justify-content:center; border:0; border-radius:50%; background:transparent; color:var(--slate-dark); cursor:pointer;}
+  .search-clear:hover{color:var(--stamp);}
+  .search-clear .icon{width:18px; height:18px;}
+  .job-count{min-height:1.55em; margin:16px 0 18px; font-size:0.92rem; font-weight:600; color:var(--slate-dark);}
+  .filter-btn{font-size:0.95rem; font-weight:600; padding:10px 22px; border:1.5px solid #B9B5AD; color:var(--navy-deep); background:#fff; cursor:pointer; border-radius:999px; transition:background 0.15s, border-color 0.15s;}
+  .filter-btn:hover{border-color:var(--gold);}
+  .filter-btn.active{background:var(--gold); border-color:var(--gold); color:var(--on-orange); font-weight:700;}
+
+  /* ===== Footer ===== */
+  footer{background:var(--navy-deep); color:rgba(255,255,255,0.85); padding:52px 24px;}
+  .footer-inner{max-width:1200px; margin:0 auto; display:grid; grid-template-columns:1.35fr 0.6fr 1.3fr; gap:40px; align-items:start;}
+  .footer-logo{height:64px; width:auto; display:block; margin-bottom:16px;}
+  footer h5{color:#fff; font-size:1rem; font-weight:800; margin-bottom:12px;}
+  .footer-list{list-style:none; display:grid; gap:10px; font-size:0.94rem;}
+  .footer-list li{display:flex; gap:12px; align-items:flex-start; overflow-wrap:anywhere;}
+  .footer-list .icon{color:var(--gold); margin-top:2px;}
+  .footer-contact h5:not(:first-of-type){margin-top:22px;}
+  .footer-nav{border-left:1px solid rgba(255,255,255,0.25); padding-left:36px;}
+  .footer-nav a{display:inline-block; padding:2px 0;}
+  footer a:hover{color:#fff; text-decoration:underline; text-underline-offset:4px;}
+  .staff-link{font-size:0.82rem; color:rgba(255,255,255,0.65);}
+  .footer-warn{border:2px solid var(--gold); border-radius:var(--radius); padding:22px; display:flex; gap:16px;}
+  .footer-warn .icon{width:40px; height:40px; stroke-width:1.5; color:var(--gold);}
+  .footer-warn p{font-size:0.92rem;}
+  .footer-warn b{display:block; color:var(--gold); font-size:1.2rem; font-weight:800; line-height:1.3; margin-bottom:8px;}
+
+  /* ===== Responsive ===== */
+  @media (max-width:1000px){
+    nav{gap:18px;}
+    .brand .tag{display:none;}
+    #updatesList{grid-template-columns:repeat(2, minmax(0, 1fr));}
+    .flight-path{display:none;}
+    .footer-inner{grid-template-columns:1.4fr 0.6fr;}
+    .footer-warn{grid-column:1 / -1;}
+  }
+  @media (max-width:820px){
+    nav{gap:14px;}
+    nav a{font-size:0.88rem;}
+    nav a.nav-apply{padding:9px 16px;}
+    .nav-wrap{padding:12px 18px; gap:10px;}
+    .brand{gap:10px;}
+    .brand .name{font-size:0.98rem;}
+  }
+  @media (max-width:699.98px){
+    .nav-wrap{padding:10px 12px 10px 20px;}
+    .logo-tile{padding:6px 7px;}
+    .logo-tile img{height:28px;}
+    .brand .name{font-size:1rem;}
+    .brand .tag{display:block; font-size:0.66rem;}
+    .nav-toggle{display:inline-flex;}
+    nav{display:none; position:absolute; top:100%; left:0; right:0; flex-direction:column; align-items:stretch; gap:0; padding:8px 20px 20px; background:var(--paper); border-bottom:1px solid var(--line); box-shadow:0 16px 24px rgba(36,36,38,0.14);}
+    nav.open{display:flex;}
+    nav a{font-size:1.05rem; padding:13px 4px; border-bottom:1px solid var(--line);}
+    nav a.current{box-shadow:none; text-decoration:underline; text-decoration-color:var(--gold); text-decoration-thickness:3px; text-underline-offset:6px;}
+    nav a.nav-apply{text-align:center; margin:12px 0 4px; padding:13px 20px; border-bottom:0;}
+
+    .page-head{padding:34px 20px;}
+    .page-head p{font-size:1rem;}
+    main{padding:24px 20px 48px;}
+    .job-controls{flex-direction:column; flex-wrap:nowrap; align-items:stretch; gap:14px;}
+    .job-search{flex:none; order:-1;}
+    .filter-bar{flex-wrap:nowrap; gap:10px; margin:0 -20px; padding:4px 20px; overflow-x:auto; scrollbar-width:none;}
+    .filter-bar::-webkit-scrollbar{display:none;}
+    .filter-btn{flex-shrink:0; padding:9px 17px; font-size:0.9rem;}
+    .job-count{margin:12px 0 14px;}
+    #updatesList{grid-template-columns:minmax(0, 1fr); gap:18px;}
+    .no-results{flex-direction:column; gap:14px; text-align:center;}
+
+    #lightbox{padding:14px 12px; gap:12px;}
+    .lightbox-stage{position:relative;}
+    .lightbox-stage .lightbox-btn{position:absolute; top:50%; z-index:1; width:46px; height:46px; margin-top:-23px;}
+    #lightboxPrev{left:4px;}
+    #lightboxNext{right:4px;}
+    .lightbox-thumb{width:76px; height:54px;}
+
+    .footer-inner{grid-template-columns:minmax(0, 1fr); gap:30px;}
+    .footer-nav{border-left:0; padding-left:0;}
+    footer{padding:40px 20px;}
+  }
+
+  /* ===== Motion ===== */
+  @media (prefers-reduced-motion:reduce){
+    *, *::before, *::after{transition:none !important; animation:none !important;}
+    .update-card:hover, .update-card:focus-within{transform:none;}
   }
 </style>
 </head>
 <body>
 
+<!-- Line icons (Lucide style), referenced below with <use> -->
+<svg class="sprite" aria-hidden="true" focusable="false">
+  <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></symbol>
+  <symbol id="i-badge-check" viewBox="0 0 24 24"><path d="M3.85 8.62a4 4 0 0 1 4.78-4.77 4 4 0 0 1 6.74 0 4 4 0 0 1 4.78 4.78 4 4 0 0 1 0 6.74 4 4 0 0 1-4.77 4.78 4 4 0 0 1-6.75 0 4 4 0 0 1-4.78-4.77 4 4 0 0 1 0-6.76Z"/><path d="m9 12 2 2 4-4"/></symbol>
+  <symbol id="i-pin" viewBox="0 0 24 24"><path d="M20 10c0 5-5.54 10.19-7.4 11.8a1 1 0 0 1-1.2 0C9.54 20.19 4 15 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/></symbol>
+  <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></symbol>
+  <symbol id="i-phone" viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></symbol>
+  <symbol id="i-mail" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a2 2 0 0 1-2.06 0L2 7"/></symbol>
+  <symbol id="i-message" viewBox="0 0 24 24"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="M12 8v4M12 16h.01"/></symbol>
+  <symbol id="i-image" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21"/></symbol>
+  <symbol id="i-prev" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></symbol>
+  <symbol id="i-next" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
+</svg>
+
 <header>
   <div class="nav-wrap">
-    <div class="brand" style="display:flex; align-items:center; gap:10px;">
-      <img src="../logo.png?v=2" alt="Ferrand logo" style="height:36px; width:auto;">
+    <a class="brand" href="/">
+      <div class="logo-tile"><img src="../logo.png?v=2" alt="Ferrand logo" width="60" height="34"></div>
       <div>
-        <div class="name">FERRAND <span style="color:var(--gold)">HR</span> International</div>
+        <div class="name">FERRAND <span>HR</span> International</div>
         <div class="tag">Human Resources &amp; Overseas Placement</div>
       </div>
-    </div>
-    <nav>
+    </a>
+    <button type="button" class="nav-toggle" id="navToggle" aria-label="Menu" aria-expanded="false" aria-controls="siteNav">
+      <svg class="icon icon-open" aria-hidden="true"><use href="#i-menu"/></svg>
+      <svg class="icon icon-close" aria-hidden="true"><use href="#i-close"/></svg>
+    </button>
+    <nav id="siteNav">
       <a href="/#jobs">Openings</a>
-      <a href="/updates/" class="current">Updates</a>
+      <a href="/updates/" class="current" aria-current="page">Updates</a>
       <a href="/#about">About</a>
-      <a href="/#apply">Apply</a>
+      <a href="/#apply" class="nav-apply">Apply</a>
       <a href="/#contact">Contact</a>
     </nav>
   </div>
@@ -89,31 +270,129 @@
 
 <div class="page-head">
   <div class="page-head-inner">
-    <div class="eyebrow">Company Updates</div>
-    <h1>What's happening at Ferrand HR</h1>
-    <p>Deployment milestones, new partner employers, and other news from the agency.</p>
+    <div>
+      <div class="eyebrow">Company Updates</div>
+      <h1>What's happening at Ferrand HR</h1>
+      <p>Deployment milestones, new partner employers, and other news from the agency.</p>
+    </div>
+    <svg class="flight-path" viewBox="0 0 320 110" aria-hidden="true">
+      <path d="M16 92s-9-8-9-15a9 9 0 0 1 18 0c0 7-9 15-9 15Z"/><circle cx="16" cy="77" r="2.5"/>
+      <path stroke-dasharray="5 7" d="M30 94C90 58 130 50 178 58s72-4 92-20"/>
+      <g transform="translate(268 2) scale(1.75) rotate(12 12 12)" stroke-width="1.2"><path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z"/></g>
+    </svg>
   </div>
 </div>
 
 <main>
+  <div class="job-controls">
+    <div class="filter-bar" id="destinationFilters" role="group" aria-label="Filter by destination">
+      <button type="button" class="filter-btn active" data-destination="" aria-pressed="true">All</button>
+      <button type="button" class="filter-btn" data-destination="Saudi Arabia" aria-pressed="false">Saudi Arabia</button>
+      <button type="button" class="filter-btn" data-destination="Malaysia" aria-pressed="false">Malaysia</button>
+      <button type="button" class="filter-btn" data-destination="Hong Kong" aria-pressed="false">Hong Kong</button>
+      <button type="button" class="filter-btn" data-destination="Singapore" aria-pressed="false">Singapore</button>
+      <button type="button" class="filter-btn" data-destination="Dubai/UAE" aria-pressed="false">Dubai/UAE</button>
+    </div>
+    <div class="job-search">
+      <label for="updateSearch" class="visually-hidden">Search updates</label>
+      <svg class="icon" aria-hidden="true"><use href="#i-search"/></svg>
+      <input type="search" id="updateSearch" placeholder="Search updates..." autocomplete="off" spellcheck="false">
+      <button type="button" class="search-clear" id="updateSearchClear" aria-label="Clear search" hidden><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button>
+    </div>
+  </div>
+  <p class="job-count" id="updateCount" aria-live="polite"></p>
+
   <div id="updatesList">
-    <p class="empty-note">Loading updates…</p>
+    <p class="empty-note loading-note">Loading updates…</p>
+  </div>
+  <div class="no-results" id="noResults" hidden>
+    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path class="rays" d="M12 1.5v3M7.5 2.5l1.3 2.4M16.5 2.5l-1.3 2.4"/><path d="M22 15h-6l-2 2.5h-4L8 15H2M5.5 8.5 2 15v5a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-5l-3.5-6.5a2 2 0 0 0-1.7-1H7.2a2 2 0 0 0-1.7 1Z"/></svg>
+    <div>
+      <h2>No updates found</h2>
+      <p>Try a different destination or search term.</p>
+      <button type="button" class="btn btn-outline" id="clearFilters">Clear filters</button>
+    </div>
   </div>
 </main>
 
-<div id="lightbox">
-  <span class="close-btn" id="closeLightbox">&times;</span>
-  <img id="lightboxImg" src="" alt="">
+<div id="lightbox" role="dialog" aria-modal="true" aria-labelledby="lightboxTitle" aria-describedby="lightboxCaption">
+  <div class="lightbox-head">
+    <div class="lightbox-text">
+      <h2 id="lightboxTitle"></h2>
+      <p id="lightboxCaption"></p>
+    </div>
+    <button type="button" class="lightbox-btn close-btn" id="closeLightbox" aria-label="Close"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button>
+  </div>
+  <div class="lightbox-stage" id="lightboxStage">
+    <button type="button" class="lightbox-btn" id="lightboxPrev" aria-label="Previous photo"><svg class="icon" aria-hidden="true"><use href="#i-prev"/></svg></button>
+    <div class="lightbox-frame"><img id="lightboxImg" alt=""></div>
+    <button type="button" class="lightbox-btn" id="lightboxNext" aria-label="Next photo"><svg class="icon" aria-hidden="true"><use href="#i-next"/></svg></button>
+  </div>
+  <div class="lightbox-count" id="lightboxCount" aria-live="polite"></div>
+  <div class="lightbox-thumbs" id="lightboxThumbs"></div>
 </div>
 
 <footer>
-  Ferrand Human Resources International — POEA License 175-LB-112222-R
+  <div class="footer-inner">
+    <div class="footer-contact">
+      <img src="../logo.png?v=2" alt="Ferrand logo" class="footer-logo" width="113" height="64">
+      <h5>Ferrand Human Resources International</h5>
+      <ul class="footer-list">
+        <li><svg class="icon" aria-hidden="true"><use href="#i-pin"/></svg><span>3rd Floor, Pacific Place Bldg.,<br>539 Arquiza, Ermita, Manila</span></li>
+        <li><svg class="icon" aria-hidden="true"><use href="#i-badge-check"/></svg><span>POEA License: 175-LB-112222-R</span></li>
+      </ul>
+      <h5>Reach us</h5>
+      <ul class="footer-list">
+        <li><svg class="icon" aria-hidden="true"><use href="#i-phone"/></svg><span>Hotline / WhatsApp: <a href="tel:+639752414983">+63 975-241-4983</a></span></li>
+        <li><svg class="icon" aria-hidden="true"><use href="#i-message"/></svg><a href="https://wa.me/639752414983">WhatsApp</a></li>
+        <li><svg class="icon" aria-hidden="true"><use href="#i-mail"/></svg><a href="mailto:recruitment@ferrandagency.com">recruitment@ferrandagency.com</a></li>
+      </ul>
+    </div>
+    <div class="footer-nav">
+      <h5>Navigate</h5>
+      <ul class="footer-list">
+        <li><a href="/#jobs">Openings</a></li>
+        <li><a href="/updates/">Updates</a></li>
+        <li><a href="/#about">About</a></li>
+        <li><a href="/#apply">Apply</a></li>
+        <li><a href="/admin.html" class="staff-link">Staff login</a></li>
+      </ul>
+    </div>
+    <div class="footer-warn">
+      <svg class="icon" aria-hidden="true"><use href="#i-shield"/></svg>
+      <p><b>Before you apply anywhere:</b> legitimate agencies never ask applicants to pay placement fees upfront. You can verify any agency's license directly on the DMW (formerly POEA) website. Be cautious of job offers that pressure you to pay, ship items, or move conversations off official channels immediately.</p>
+    </div>
+  </div>
 </footer>
 
 <script>
   const SUPABASE_URL = "https://mxyxjslxseajyqjqcdxh.supabase.co";
   const SUPABASE_ANON_KEY = "sb_publishable_uxkjmFJsOi1dXC90fIjGuQ_nO6X2L9L";
   const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+  // Escape any database or user-entered value before placing it in an HTML string,
+  // in text or inside a quoted attribute, so it is always shown as plain text.
+  const HTML_ESCAPES = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
+  function escapeHtml(value){
+    return String(value ?? '').replace(/[&<>"']/g, char => HTML_ESCAPES[char]);
+  }
+  // Only https: addresses may be used as an image source.
+  const isSafeUrl = url => /^https:\/\//i.test(url);
+
+  const icon = name => `<svg class="icon" aria-hidden="true"><use href="#i-${name}"/></svg>`;
+
+  // Updates have no destination column, so it is read from the title and description.
+  // The patterns cover the spellings staff use, such as "HONGKONG", "U.A.E" and "KSA".
+  const DESTINATIONS = {
+    'Saudi Arabia': /\bsaudi\b|\bk\.?s\.?a\b/i,
+    'Malaysia': /\bmalaysia/i,
+    'Hong Kong': /\bhong[\s-]*kong/i,
+    'Singapore': /\bsingapore/i,
+    'Dubai/UAE': /\bdubai\b|\bu\.?a\.?e\b|\bunited arab emirates\b/i
+  };
+  const findDestinations = text => Object.keys(DESTINATIONS).filter(name => DESTINATIONS[name].test(text));
+
+  let updates = []; // one entry per card, in the order they were fetched
 
   async function loadUpdates(){
     const list = document.getElementById('updatesList');
@@ -132,32 +411,208 @@
       return;
     }
 
-    list.innerHTML = data.map(u => {
-      const dateStr = new Date(u.update_date).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
-      const photos = (u.photo_paths || []).map(p => sb.storage.from('deployment-photos').getPublicUrl(p).data.publicUrl);
-      return `
-        <div class="update-card">
-          <div class="update-date">${dateStr}</div>
-          <div class="update-title">${u.title || u.description.slice(0, 60)}</div>
-          <div class="update-desc">${u.description}</div>
-          ${photos.length ? `<div class="update-photos">${photos.map(url => `<img src="${url}" alt="">`).join('')}</div>` : ''}
-        </div>
-      `;
-    }).join('');
+    updates = data.map(u => {
+      const description = u.description || '';
+      const title = u.title || description.slice(0, 60);
+      const date = new Date(u.update_date).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
+      const photos = (u.photo_paths || []).map(p => sb.storage.from('deployment-photos').getPublicUrl(p).data.publicUrl).filter(isSafeUrl);
+      const places = findDestinations(`${title}\n${description}`);
+      return { title, description, date, photos, places, searchText: normalizeText([title, description, date, ...places].join('\n')) };
+    });
 
-    document.querySelectorAll('.update-photos img').forEach(img => {
-      img.addEventListener('click', () => {
-        document.getElementById('lightboxImg').src = img.src;
-        document.getElementById('lightbox').style.display = 'flex';
-      });
+    list.innerHTML = updates.map((u, i) => `
+      <article class="update-card">
+        ${u.photos.length ? `<button type="button" class="update-photos" data-index="${i}" aria-label="View ${u.photos.length > 1 ? `${u.photos.length} photos` : 'photo'}: ${escapeHtml(u.title)}">
+          <img class="photo-backdrop" src="${escapeHtml(u.photos[0])}" alt="" loading="lazy">
+          <img class="photo-full" src="${escapeHtml(u.photos[0])}" alt="" loading="lazy">
+          ${u.photos.length > 1 ? `<span class="photo-badge">${icon('image')}${u.photos.length} photos</span>` : ''}
+        </button>` : ''}
+        <div class="update-body">
+          <div class="update-meta">
+            <span class="update-date">${icon('calendar')}${escapeHtml(u.date)}</span>
+            ${u.places.length ? `<span class="update-places">${u.places.map(place => `<span class="update-place">${escapeHtml(place)}</span>`).join('')}</span>` : ''}
+          </div>
+          <h2 class="update-title">${escapeHtml(u.title)}</h2>
+          ${u.description ? `<p class="update-desc">${escapeHtml(u.description)}</p>` : ''}
+        </div>
+      </article>
+    `).join('');
+
+    list.querySelectorAll('.update-photos').forEach(button => {
+      button.addEventListener('click', () => openLightbox(updates[button.dataset.index], button));
+      // Never leave a broken image on the card.
+      button.querySelector('.photo-full').addEventListener('error', () => button.remove());
+    });
+    applyFilters();
+  }
+
+  // ---- Filters and search (on the updates already fetched) ----
+  const searchInput = document.getElementById('updateSearch');
+  const searchClear = document.getElementById('updateSearchClear');
+  const filterButtons = document.querySelectorAll('#destinationFilters .filter-btn');
+  let currentDestination = '';
+  let searchTimer;
+
+  function normalizeText(text){
+    return text.toLowerCase().replace(/[\u2018\u2019]/g, "'");
+  }
+
+  // Cards are hidden rather than rebuilt, so their photos are not loaded again.
+  function applyFilters(){
+    clearTimeout(searchTimer);
+    if (!updates.length) return; // keep the loading, error or "none yet" message
+    const words = normalizeText(searchInput.value).split(/\s+/).filter(Boolean);
+    const cards = document.querySelectorAll('#updatesList .update-card');
+    let shown = 0;
+    updates.forEach((u, i) => {
+      const matches = (!currentDestination || u.places.includes(currentDestination)) && words.every(word => u.searchText.includes(word));
+      cards[i].hidden = !matches;
+      if (matches) shown++;
+    });
+    document.getElementById('updateCount').textContent = `Showing ${shown} of ${updates.length} updates`;
+    document.getElementById('noResults').hidden = shown > 0;
+  }
+
+  function setDestination(destination){
+    currentDestination = destination;
+    filterButtons.forEach(button => {
+      const active = button.dataset.destination === destination;
+      button.classList.toggle('active', active);
+      button.setAttribute('aria-pressed', String(active));
     });
   }
 
-  document.getElementById('closeLightbox').addEventListener('click', () => {
-    document.getElementById('lightbox').style.display = 'none';
+  function clearSearch(){
+    searchInput.value = '';
+    searchClear.hidden = true;
+    applyFilters();
+    searchInput.focus();
+  }
+
+  filterButtons.forEach(button => {
+    button.addEventListener('click', () => {
+      setDestination(button.dataset.destination);
+      applyFilters();
+    });
   });
-  document.getElementById('lightbox').addEventListener('click', (e) => {
-    if (e.target.id === 'lightbox') document.getElementById('lightbox').style.display = 'none';
+  searchInput.addEventListener('input', () => {
+    searchClear.hidden = !searchInput.value;
+    clearTimeout(searchTimer);
+    searchTimer = setTimeout(applyFilters, 200);
+  });
+  searchInput.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && searchInput.value){
+      e.preventDefault();
+      clearSearch();
+    }
+  });
+  searchClear.addEventListener('click', clearSearch);
+  document.getElementById('clearFilters').addEventListener('click', () => {
+    setDestination('');
+    clearSearch();
+  });
+
+  // ---- Lightbox ----
+  const lightbox = document.getElementById('lightbox');
+  const lightboxImg = document.getElementById('lightboxImg');
+  const lightboxThumbs = document.getElementById('lightboxThumbs');
+  const behindLightbox = document.querySelectorAll('header, .page-head, main, footer');
+  let lightboxUpdate = null;
+  let lightboxIndex = 0;
+  let lightboxOpener = null;
+
+  function showPhoto(index){
+    const { photos, title } = lightboxUpdate;
+    lightboxIndex = (index + photos.length) % photos.length;
+    lightboxImg.src = photos[lightboxIndex];
+    lightboxImg.alt = `${title}, photo ${lightboxIndex + 1} of ${photos.length}`;
+    document.getElementById('lightboxCount').textContent = `${lightboxIndex + 1} / ${photos.length}`;
+    [...lightboxThumbs.children].forEach((thumb, i) => {
+      thumb.setAttribute('aria-current', String(i === lightboxIndex));
+      if (i === lightboxIndex) thumb.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    });
+  }
+
+  function openLightbox(update, opener){
+    lightboxUpdate = update;
+    lightboxOpener = opener;
+    document.getElementById('lightboxTitle').textContent = update.title;
+    document.getElementById('lightboxCaption').textContent = update.description;
+    lightboxThumbs.replaceChildren(...update.photos.map((url, i) => {
+      const thumb = document.createElement('button');
+      thumb.type = 'button';
+      thumb.className = 'lightbox-thumb';
+      thumb.setAttribute('aria-label', `Photo ${i + 1}`);
+      const img = document.createElement('img');
+      img.src = url;
+      img.alt = '';
+      thumb.append(img);
+      thumb.addEventListener('click', () => showPhoto(i));
+      return thumb;
+    }));
+    const single = update.photos.length < 2;
+    ['lightboxPrev', 'lightboxNext', 'lightboxCount', 'lightboxThumbs'].forEach(id => { document.getElementById(id).hidden = single; });
+
+    // Lock the page behind the lightbox, keeping its width when the scrollbar goes away.
+    document.body.style.paddingRight = `${window.innerWidth - document.documentElement.clientWidth}px`;
+    document.body.style.overflow = 'hidden';
+    behindLightbox.forEach(el => { el.inert = true; });
+    lightbox.style.display = 'flex';
+    showPhoto(0);
+    document.getElementById('closeLightbox').focus();
+  }
+
+  function closeLightbox(){
+    lightbox.style.display = 'none';
+    lightboxImg.removeAttribute('src');
+    document.body.style.overflow = '';
+    document.body.style.paddingRight = '';
+    behindLightbox.forEach(el => { el.inert = false; });
+    lightboxUpdate = null;
+    lightboxOpener.focus({ preventScroll: true });
+  }
+
+  document.getElementById('closeLightbox').addEventListener('click', closeLightbox);
+  document.getElementById('lightboxPrev').addEventListener('click', () => showPhoto(lightboxIndex - 1));
+  document.getElementById('lightboxNext').addEventListener('click', () => showPhoto(lightboxIndex + 1));
+  lightbox.addEventListener('click', (e) => {
+    if (!e.target.closest('button, #lightboxImg, .lightbox-text, .lightbox-thumbs')) closeLightbox();
+  });
+  document.addEventListener('keydown', (e) => {
+    if (!lightboxUpdate) return;
+    if (e.key === 'Escape') closeLightbox();
+    else if (e.key === 'ArrowLeft') showPhoto(lightboxIndex - 1);
+    else if (e.key === 'ArrowRight') showPhoto(lightboxIndex + 1);
+  });
+
+  // Swipe left or right on touch screens; ignore pinches and mostly vertical moves.
+  let swipeStart = null;
+  const stage = document.getElementById('lightboxStage');
+  stage.addEventListener('touchstart', (e) => {
+    swipeStart = e.touches.length === 1 ? e.touches[0] : null;
+  }, { passive: true });
+  stage.addEventListener('touchend', (e) => {
+    if (!swipeStart || !lightboxUpdate) return;
+    const dx = e.changedTouches[0].clientX - swipeStart.clientX;
+    const dy = e.changedTouches[0].clientY - swipeStart.clientY;
+    swipeStart = null;
+    if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.5) showPhoto(lightboxIndex + (dx < 0 ? 1 : -1));
+  }, { passive: true });
+
+  // ---- Mobile menu ----
+  const navToggle = document.getElementById('navToggle');
+  const siteNav = document.getElementById('siteNav');
+  function setMenu(open){
+    siteNav.classList.toggle('open', open);
+    navToggle.setAttribute('aria-expanded', String(open));
+  }
+  navToggle.addEventListener('click', () => setMenu(!siteNav.classList.contains('open')));
+  siteNav.addEventListener('click', (e) => { if (e.target.closest('a')) setMenu(false); });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && siteNav.classList.contains('open')){
+      setMenu(false);
+      navToggle.focus();
+    }
   });
 
   loadUpdates();
