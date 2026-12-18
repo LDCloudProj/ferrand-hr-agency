@@ -212,9 +212,13 @@
   footer a:hover{color:#fff; text-decoration:underline; text-underline-offset:4px;}
   .staff-link{font-size:0.82rem; color:rgba(255,255,255,0.65);}
   .footer-warn{border:2px solid var(--gold); border-radius:var(--radius); padding:22px; display:flex; gap:16px;}
-  .footer-warn .icon{width:40px; height:40px; stroke-width:1.5; color:var(--gold);}
-  .footer-warn p{font-size:0.92rem;}
+  .footer-warn > .icon{width:40px; height:40px; stroke-width:1.5; color:var(--gold);}
+  .footer-warn p, .footer-warn li{font-size:0.92rem; line-height:1.6;}
   .footer-warn b{display:block; color:var(--gold); font-size:1.2rem; font-weight:800; line-height:1.3; margin-bottom:8px;}
+  .footer-warn ul{list-style:none; display:grid; gap:10px; margin:14px 0 16px;}
+  .footer-warn li{display:flex; gap:10px; align-items:flex-start;}
+  .footer-warn li .icon{width:18px; height:18px; margin-top:3px; color:var(--gold);}
+  .footer-warn a{font-size:0.92rem; font-weight:700; color:#fff; text-decoration:underline; text-decoration-color:var(--gold); text-decoration-thickness:2px; text-underline-offset:5px;}
 
   /* ===== Responsive ===== */
   @media (max-width:1000px){
@@ -541,7 +545,16 @@
     </div>
     <div class="footer-warn">
       <svg class="icon" aria-hidden="true"><use href="#i-shield"/></svg>
-      <p><b>Before you apply anywhere:</b> legitimate agencies never ask applicants to pay placement fees upfront. You can verify any agency's license directly on the DMW (formerly POEA) website. Be cautious of job offers that pressure you to pay, ship items, or move conversations off official channels immediately.</p>
+      <div>
+        <b>Before you apply anywhere</b>
+        <p>Protect yourself from illegal recruiters and job scams.</p>
+        <ul>
+          <li><svg class="icon" aria-hidden="true"><use href="#i-badge-check"/></svg><span>Legitimate agencies never ask applicants to pay placement fees upfront.</span></li>
+          <li><svg class="icon" aria-hidden="true"><use href="#i-badge-check"/></svg><span>Verify any agency's license on the official DMW (formerly POEA) website.</span></li>
+          <li><svg class="icon" aria-hidden="true"><use href="#i-badge-check"/></svg><span>Be cautious of offers that pressure you to pay, ship items, or move conversations off official channels.</span></li>
+        </ul>
+        <a href="https://dmw.gov.ph/inquiry/licensed-recruitment-agencies" target="_blank" rel="noopener">Verify an agency →</a>
+      </div>
     </div>
   </div>
 </footer>
