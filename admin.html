@@ -266,6 +266,294 @@
   @media (prefers-reduced-motion:reduce){
     *, *::before, *::after{transition:none !important; animation:none !important;}
   }
+
+  /* =====================================================================
+     Applicant tracking (Applicants, Overview, Settings tabs)
+     ===================================================================== */
+  .head-actions{display:flex; flex-wrap:wrap; gap:10px;}
+  .at-notice{margin-bottom:16px; padding:12px 16px; border-radius:12px; background:var(--gold-tint); color:#A2330A; font-weight:600;}
+  .at-tools .search-box{flex:1 1 100%;}
+  .at-pills{display:flex; gap:10px; flex-wrap:wrap; margin-bottom:18px;}
+  .at-pill-btn{font-size:0.9rem; padding:9px 18px; font-weight:600; border:1.5px solid #B9B5AD; border-radius:999px; background:#fff; color:var(--navy-deep); cursor:pointer; transition:background 0.15s, border-color 0.15s;}
+  .at-pill-btn:hover{border-color:var(--gold);}
+  .at-pill-btn[aria-pressed="true"]{background:var(--gold); border-color:var(--gold); color:var(--on-orange); font-weight:700;}
+  .at-dropdowns{display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:0 18px;}
+  .at-dropdowns select{min-height:44px; padding-top:9px; padding-bottom:9px;}
+  .at-input{width:100%; min-height:48px; border:1.5px solid var(--field-line); background-color:#fff; padding:11px 15px; font-size:1rem; line-height:1.4; border-radius:12px; font-family:inherit; color:var(--navy-deep);}
+  .at-input:focus{outline:3px solid rgba(241,90,36,0.35); outline-offset:0; border-color:var(--stamp);}
+  .at-input::placeholder{color:#716D66; opacity:1;}
+  select.at-select{appearance:none; -webkit-appearance:none; padding-right:44px; background-repeat:no-repeat; background-position:right 14px center; background-size:20px; background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235C5851' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");}
+  input[type="file"].at-input{padding:8px 10px; border-style:dashed; cursor:pointer;}
+  .req-mark{color:var(--stamp);}
+
+  .initials{width:44px; height:44px; flex-shrink:0; border-radius:50%; display:inline-flex; align-items:center; justify-content:center; background:var(--gold-tint); color:#A2330A; font-weight:800; font-size:0.95rem; letter-spacing:0.02em;}
+  .initials-lg{width:84px; height:84px; border-radius:20px; font-size:1.9rem;}
+  /* positioned, so visually hidden labels inside stay within the scroll area */
+  @media (min-width:800px){ #apListView .table-wrap, #apPayments .table-wrap{position:relative;} }
+  .at-main{display:flex; gap:12px; align-items:center; min-width:210px;}
+  .at-who{min-width:0;}
+  .at-name-btn{display:block; border:0; background:none; padding:0; font:inherit; font-weight:700; font-size:1rem; color:inherit; text-align:left; cursor:pointer; overflow-wrap:anywhere;}
+  .at-name-btn:hover{color:var(--stamp); text-decoration:underline;}
+  .sub-line{display:flex; align-items:center; gap:6px; font-size:0.83rem; color:var(--slate-dark); overflow-wrap:anywhere;}
+  .sub-line .icon{width:14px; height:14px;}
+  .at-row{cursor:pointer;}
+  .at-chevron .icon{color:var(--slate);}
+  .progress{position:relative; display:block; height:8px; border-radius:999px; background:var(--gray-tint); overflow:hidden; min-width:70px; flex:1;}
+  .progress > span{position:absolute; inset:0 auto 0 0; background:var(--gold); border-radius:inherit;}
+  .progress-lg{height:12px; margin:4px 0 22px;}
+  .progress-cell{display:flex; align-items:center; gap:10px; min-width:110px; font-weight:600; font-size:0.86rem;}
+  .pin-count{display:inline-flex; align-items:center; gap:5px; color:var(--stamp); font-weight:700;}
+  .pin-count .icon{width:18px; height:18px;}
+
+  .stage-pill{white-space:normal; text-align:center;}
+  .stage-early{background:var(--gray-tint); color:var(--slate-dark);}
+  .stage-mid{background:var(--gold-tint); color:#A2330A;}
+  .stage-ready{background:var(--green-tint); color:var(--green);}
+  .stage-deployed{background:var(--green); color:#fff;}
+  .stage-withdrawn{background:var(--red-tint); color:var(--red);}
+  .status-pill{font-size:0.75rem; padding:2px 10px;}
+  .status-done{background:var(--green-tint); color:var(--green);}
+  .status-pending{background:var(--gold-tint); color:#A2330A;}
+  .status-not_started{background:var(--gray-tint); color:var(--slate-dark);}
+  .status-expired{background:var(--red-tint); color:var(--red);}
+
+  /* Cards on the paper background (profile, overview) */
+  #applicantsPanel.is-profile, #overviewPanel{background:transparent; border:0; box-shadow:none; padding:0;}
+  .at-card{background:#fff; border:1px solid var(--line); border-radius:var(--radius); box-shadow:0 2px 14px rgba(36,36,38,0.07); padding:22px 24px; margin-bottom:20px; min-width:0;}
+  .at-card h3, .settings-section h3{font-size:1.3rem; font-weight:800; line-height:1.2; letter-spacing:-0.02em;}
+  .card-head{display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; margin-bottom:14px;}
+  .at-split{display:grid; grid-template-columns:minmax(0, 1.15fr) minmax(0, 1fr); gap:0 20px;}
+  .at-split.split-wide{grid-template-columns:minmax(0, 1.7fr) minmax(0, 1fr);}
+  .at-sub{font-size:1rem; font-weight:500; color:var(--slate-dark); letter-spacing:0; margin-left:8px;}
+  .back-link{display:inline-flex; align-items:center; gap:8px; border:0; background:none; color:var(--stamp); font:inherit; font-weight:700; font-size:1rem; cursor:pointer; padding:6px 0; margin-bottom:14px;}
+  .back-link:hover{text-decoration:underline;}
+  .text-btn{display:inline-flex; align-items:center; gap:6px; border:0; background:none; color:var(--stamp); font:inherit; font-weight:700; font-size:0.88rem; cursor:pointer; padding:6px 4px; border-radius:8px;}
+  .text-btn:hover{background:var(--gold-tint);}
+  .text-btn .icon{width:16px; height:16px;}
+  .icon-btn{width:40px; height:40px; flex-shrink:0; border-radius:50%; border:1.5px solid var(--line); background:#fff; display:inline-flex; align-items:center; justify-content:center; cursor:pointer; color:var(--navy-deep);}
+  .icon-btn:hover{border-color:var(--gold); color:var(--stamp);}
+  .icon-btn:disabled{opacity:0.4; cursor:default;}
+  .icon-btn .icon{width:18px; height:18px;}
+
+  /* Profile header */
+  .ph{display:grid; grid-template-columns:auto minmax(0, 1.3fr) minmax(0, 1fr) minmax(0, 1fr) auto; gap:20px; align-items:start;}
+  .ph h2{font-size:1.9rem; overflow-wrap:anywhere;}
+  .ph-position{font-weight:700; font-size:1.05rem; margin-bottom:4px; overflow-wrap:anywhere;}
+  .ph-col{display:flex; flex-direction:column; gap:7px; min-width:0;}
+  .ph-col + .ph-col{border-left:1px solid var(--line); padding-left:20px;}
+  .ph-line{display:flex; gap:8px; align-items:center; color:var(--slate-dark); overflow-wrap:anywhere;}
+  .ph-line .icon{width:18px; height:18px;}
+  .ph-line strong{color:var(--navy-deep);}
+  .track-hint{align-self:flex-start; font-size:0.8rem; font-weight:700; color:#A2330A; background:var(--gold-tint); padding:3px 10px; border-radius:999px;}
+  .pin-banner{display:flex; gap:10px; align-items:flex-start; margin-top:16px; padding:12px 16px; border-radius:12px; background:#FCE2D6; color:#8E2B08; font-weight:600; white-space:pre-wrap; overflow-wrap:anywhere;}
+  .pin-banner + .pin-banner{margin-top:8px;}
+
+  /* Stepper */
+  .stepper{list-style:none; display:flex; align-items:flex-start;}
+  .step{position:relative; flex:1 1 0; min-width:0; text-align:center;}
+  .step.is-combined{flex-grow:2;}
+  .step::before{content:''; position:absolute; top:17px; left:0; right:50%; height:3px; background:var(--line);}
+  .step::after{content:''; position:absolute; top:17px; left:50%; right:0; height:3px; background:var(--line);}
+  .step:first-child::before, .step:last-child::after{display:none;}
+  .step.is-done::before, .step.is-done::after, .step.is-current::before{background:var(--green);}
+  .step-btn{position:relative; z-index:1; display:flex; flex-direction:column; align-items:center; gap:6px; width:100%; border:0; background:none; font:inherit; color:inherit; cursor:pointer; padding:0 4px 6px; border-radius:12px;}
+  .step.is-combined > .step-dot, .step.is-combined > .step-label{position:relative; z-index:1;}
+  .step.is-combined{display:flex; flex-direction:column; align-items:center; gap:6px;}
+  .step-btn:hover .step-label{color:var(--stamp); text-decoration:underline;}
+  .step-dot{width:36px; height:36px; border-radius:50%; display:flex; align-items:center; justify-content:center; background:#fff; border:2.5px solid #C9C5BD; color:var(--slate-dark); font-weight:700; font-size:0.9rem;}
+  .step-dot .icon{width:20px; height:20px; stroke-width:2.6;}
+  .is-done .step-dot{background:var(--green); border-color:var(--green); color:#fff;}
+  .is-current .step-dot{border-color:var(--gold); color:var(--stamp); box-shadow:0 0 0 4px var(--gold-tint);}
+  .step-label{font-weight:700; font-size:0.92rem; line-height:1.25; overflow-wrap:anywhere;}
+  .is-current .step-label{color:var(--stamp);}
+  .step-date{font-size:0.8rem; color:var(--slate-dark); min-height:1.2em;}
+  .step-items{display:flex; gap:8px; justify-content:center; width:100%; padding:0 4px;}
+  .step-item{flex:1 1 0; min-width:0; display:flex; flex-direction:column; align-items:center; gap:4px; padding:8px 6px; border:1px solid var(--line); border-radius:12px; background:#FBFAF8; font:inherit; color:inherit; cursor:pointer;}
+  .step-item:hover{border-color:var(--gold);}
+  .si-label{font-weight:700; font-size:0.85rem; overflow-wrap:anywhere;}
+  .si-date{font-size:0.78rem; color:var(--slate-dark); min-height:1.1em;}
+
+  /* Notes */
+  .note-form{display:grid; grid-template-columns:minmax(0, 1fr) 230px auto auto; gap:12px; align-items:center; margin-bottom:14px;}
+  .note-form textarea{resize:vertical;}
+  .switch{display:inline-flex; align-items:center; gap:10px; font-weight:600; font-size:0.9rem; cursor:pointer; white-space:nowrap;}
+  .switch input{appearance:none; -webkit-appearance:none; flex-shrink:0; width:44px; height:26px; border-radius:999px; background:#B9B5AD; position:relative; cursor:pointer; transition:background 0.15s;}
+  .switch input::after{content:''; position:absolute; top:3px; left:3px; width:20px; height:20px; border-radius:50%; background:#fff; transition:transform 0.15s;}
+  .switch input:checked{background:var(--gold);}
+  .switch input:checked::after{transform:translateX(18px);}
+  .note-list{list-style:none;}
+  .note{display:grid; grid-template-columns:auto minmax(0, 1fr) auto; gap:12px; align-items:start; padding:12px 14px; border-bottom:1px solid var(--line);}
+  .note.is-pinned{background:#FCE2D6; border-radius:12px; border-bottom:0; margin-bottom:6px;}
+  .note-icon{color:var(--slate); padding-top:2px;}
+  .note.is-pinned .note-icon{color:var(--stamp);}
+  .note-text{font-weight:700; white-space:pre-wrap; overflow-wrap:anywhere;}
+  .note-meta{display:flex; flex-wrap:wrap; gap:6px 10px; align-items:center; font-size:0.84rem; color:var(--slate-dark); margin-top:4px;}
+  .note-actions{display:flex; gap:4px; flex-wrap:wrap; justify-content:flex-end;}
+  .cat-missing_requirement{background:var(--gold-tint); color:#A2330A;}
+  .cat-issue{background:var(--red-tint); color:var(--red);}
+  .cat-reminder{background:#E4ECF7; color:#1F4E8C;}
+  .show-all{display:flex; justify-content:center; margin-top:8px;}
+
+  /* Requirements */
+  .req-grid{display:grid; grid-template-columns:repeat(auto-fill, minmax(215px, 1fr)); gap:14px;}
+  .req{border:1px solid var(--line); border-radius:14px; padding:14px 16px; display:flex; flex-direction:column; gap:8px; min-width:0;}
+  .req-head{display:flex; flex-wrap:wrap; align-items:flex-start; gap:6px 8px; justify-content:space-between;}
+  .req-head strong{display:flex; gap:8px; align-items:center; min-width:0; overflow-wrap:break-word;}
+  .req-head .icon{color:var(--slate-dark);}
+  .req dl{display:grid; grid-template-columns:auto minmax(0, 1fr); gap:3px 10px; font-size:0.86rem;}
+  .req dt{color:var(--slate-dark); font-weight:600;}
+  .req dd{overflow-wrap:anywhere; white-space:pre-wrap;}
+  .req .text-btn{align-self:flex-end; margin-top:auto;}
+  .warn{display:flex; gap:6px; align-items:center; font-size:0.84rem; font-weight:700; color:#A2330A; background:var(--gold-tint); padding:6px 10px; border-radius:8px;}
+  .warn .icon{width:16px; height:16px;}
+  .warn-red{color:var(--red); background:var(--red-tint);}
+
+  /* Payments, deployment */
+  .pay-total{font-size:1.05rem; margin-bottom:12px;}
+  .pay-total strong{font-size:1.6rem; font-weight:800; margin-left:4px;}
+  .pay-table td.amt{font-weight:700; white-space:nowrap;}
+  .is-voided td{color:var(--slate);}
+  .is-voided .amt-value{text-decoration:line-through;}
+  .void-note{display:block; margin-top:4px; font-size:0.82rem; color:var(--red); overflow-wrap:anywhere;}
+  .pay-notes{white-space:pre-wrap; overflow-wrap:anywhere; max-width:280px;}
+  .pay-table td.cell-buttons .text-btn{color:var(--red);}
+  .peso-input{position:relative;}
+  .peso-input span{position:absolute; left:15px; top:50%; transform:translateY(-50%); font-weight:700; color:var(--slate-dark);}
+  .field .peso-input input{padding-left:34px;}
+  .info-list{display:grid; grid-template-columns:auto minmax(0, 1fr); gap:8px 14px;}
+  .info-list dt{display:flex; align-items:center; gap:8px; color:var(--slate-dark);}
+  .info-list dt .icon{width:18px; height:18px;}
+  .info-list dd{font-weight:600; overflow-wrap:anywhere;}
+  .countdown{display:flex; gap:10px; align-items:center; margin-top:16px; padding:12px 16px; border-radius:12px; background:var(--green-tint); color:var(--green); font-weight:800; font-size:1.1rem;}
+  .countdown.is-late{background:var(--gold-tint); color:#A2330A; font-size:0.98rem;}
+  .countdown.is-none{background:var(--gray-tint); color:var(--slate-dark); font-size:0.95rem; font-weight:600;}
+
+  /* Timeline */
+  .timeline{list-style:none;}
+  .timeline li{position:relative; padding:0 0 16px 28px; overflow-wrap:anywhere;}
+  .timeline li::before{content:''; position:absolute; left:4px; top:5px; width:12px; height:12px; border-radius:50%; border:2.5px solid var(--gold); background:#fff; box-sizing:border-box;}
+  .timeline li::after{content:''; position:absolute; left:9px; top:20px; bottom:2px; width:2px; background:var(--line);}
+  .timeline li:last-child::after{display:none;}
+  .tl-meta{display:block; font-size:0.82rem; color:var(--slate-dark);}
+
+  /* Documents */
+  .doc-list{list-style:none;}
+  .doc{display:grid; grid-template-columns:auto minmax(0, 1fr) auto; gap:12px; align-items:center; padding:10px 0; border-bottom:1px solid var(--line);}
+  .doc > .icon{color:var(--slate-dark);}
+  .doc-name{font-weight:700; overflow-wrap:anywhere;}
+  .doc-actions{display:flex; gap:6px;}
+  .doc-upload{display:grid; grid-template-columns:200px minmax(0, 1fr) auto; gap:10px; align-items:center; margin-top:14px;}
+
+  /* Overview */
+  .at-kpis{grid-template-columns:repeat(4, minmax(0, 1fr)); margin-bottom:20px;}
+  .pipe-row{display:grid; grid-template-columns:minmax(90px, 160px) minmax(0, 1fr) 36px; gap:12px; align-items:center; padding:6px 0; font-weight:600; font-size:0.92rem;}
+  .pipe-row > span:first-child{overflow-wrap:anywhere;}
+  .pipe-bar{height:14px; border-radius:999px; background:var(--gray-tint); overflow:hidden;}
+  .pipe-bar span{display:block; height:100%; background:var(--gold); border-radius:inherit;}
+  .pipe-count{text-align:right; font-weight:800;}
+  .list-rows{list-style:none;}
+  .list-row{display:flex; gap:12px; align-items:center; padding:10px 0; border-bottom:1px solid var(--line); min-width:0;}
+  .list-row:last-child{border-bottom:0;}
+  .list-row .grow{flex:1; min-width:0; overflow-wrap:anywhere;}
+  .date-chip{display:inline-flex; align-items:center; gap:6px; padding:5px 12px; border-radius:999px; background:var(--gray-tint); font-size:0.85rem; font-weight:700; white-space:nowrap;}
+  .date-chip .icon{width:16px; height:16px;}
+  .alert-row{width:100%; display:flex; gap:12px; align-items:center; border:0; border-bottom:1px solid var(--line); background:none; text-align:left; font:inherit; color:inherit; padding:12px 6px; cursor:pointer;}
+  .alert-row:last-child{border-bottom:0;}
+  .alert-row:hover{background:#FBFAF8;}
+  .alert-row > .icon{color:#C2410C;}
+  .alert-row .grow{flex:1;}
+  .count-badge{min-width:34px; text-align:center; padding:3px 10px; border-radius:999px; font-weight:800; background:var(--gold-tint); color:#A2330A;}
+  .count-badge.is-zero{background:var(--gray-tint); color:var(--slate-dark);}
+  .link-btn{border:0; background:none; padding:0; font:inherit; font-weight:700; color:inherit; cursor:pointer; text-align:left; overflow-wrap:anywhere;}
+  .link-btn:hover{color:var(--stamp); text-decoration:underline;}
+  .chart svg{display:block; width:100%; height:auto;}
+
+  /* Pickers and list modals */
+  .pick-tools{padding:0 28px 12px;}
+  .pick-tools .search-box{flex:none;}
+  .pick-list{overflow-y:auto; padding:0 28px; min-height:120px;}
+  .pick-row{display:flex; gap:12px; align-items:center; padding:12px 0; border-bottom:1px solid var(--line);}
+  .pick-row .grow{flex:1; min-width:0; overflow-wrap:anywhere;}
+  .pick-foot{position:static; margin:0; padding:16px 28px 20px;}
+  .note-pin-field{align-self:end; min-height:48px;}
+
+  /* Settings */
+  .settings-section{margin-bottom:34px;}
+  .settings-section > h3{margin-bottom:6px;}
+  .settings-section > .form-note{margin-bottom:16px; max-width:760px;}
+  .track-card{border:1px solid var(--line); border-radius:14px; padding:18px; margin-bottom:16px;}
+  .track-grid{display:grid; grid-template-columns:minmax(0, 2fr) minmax(0, 0.6fr) auto; gap:0 16px; align-items:end;}
+  .track-grid .switch{margin-bottom:30px;}
+  .track-applies{border:0; margin-bottom:12px;}
+  .track-applies legend{font-size:0.9rem; font-weight:700; margin-bottom:8px;}
+  .check-row{display:flex; flex-wrap:wrap; gap:8px 20px; margin-bottom:10px;}
+  .check-row label{display:inline-flex; align-items:center; gap:8px; font-weight:500;}
+  .check-row input{width:20px; height:20px; accent-color:var(--gold);}
+  .track-steps{list-style:none; display:flex; flex-direction:column; gap:10px; margin:12px 0;}
+  .track-step{border:1px solid var(--line); border-radius:12px; padding:12px; background:#FBFAF8;}
+  .ts-row{display:flex; gap:8px; align-items:center; flex-wrap:wrap;}
+  .ts-row .at-input{flex:1 1 180px; width:auto; min-height:42px; padding:8px 12px;}
+  .ts-num{width:28px; height:28px; border-radius:50%; background:var(--navy); color:#fff; font-weight:700; font-size:0.85rem; display:inline-flex; align-items:center; justify-content:center; flex-shrink:0;}
+  .key-tag{font-size:0.75rem; color:var(--slate-dark); font-family:ui-monospace, Consolas, monospace;}
+  .ts-items{margin:8px 0 0 36px; display:flex; flex-direction:column; gap:6px;}
+  .ts-items .text-btn{align-self:flex-start;}
+  .ts-foot{display:flex; flex-wrap:wrap; gap:10px; justify-content:flex-end; align-items:center; margin-top:12px;}
+  .ts-foot .form-note{margin-right:auto;}
+  .pt-row{display:flex; gap:10px; align-items:center; flex-wrap:wrap; padding:8px 0; border-bottom:1px solid var(--line);}
+  .pt-row .at-input{flex:1 1 220px; width:auto; min-height:42px; padding:8px 12px;}
+  .pt-add{display:flex; gap:10px; margin-top:14px; flex-wrap:wrap;}
+  .pt-add .at-input{flex:1 1 220px; width:auto;}
+
+  @media (max-width:1099.98px){
+    .ph{grid-template-columns:auto minmax(0, 1fr) auto;}
+    .ph-col + .ph-col{border-left:0; padding-left:0;}
+    .ph-col:nth-child(3), .ph-col:nth-child(4){grid-column:2 / 3;}
+    .ph-actions{grid-column:3; grid-row:1;}
+    .stepper{display:grid; grid-template-columns:repeat(auto-fill, minmax(112px, 1fr)); gap:10px;}
+    .step{border:1px solid var(--line); border-radius:12px; padding:10px 4px; background:#fff;}
+    .step.is-current{background:var(--gold-tint); border-color:#F7B79C;}
+    .step::before, .step::after{display:none;}
+    .step.is-combined{grid-column:span 2;}
+    .at-split, .at-split.split-wide{grid-template-columns:minmax(0, 1fr);}
+    .at-kpis{grid-template-columns:repeat(2, minmax(0, 1fr));}
+    .at-dropdowns{grid-template-columns:repeat(2, minmax(0, 1fr));}
+  }
+  @media (max-width:799.98px){
+    .at-chevron{display:none !important;}
+    .at-main{min-width:0; align-items:flex-start;}
+    .initials{width:40px; height:40px;}
+    .initials-lg{width:60px; height:60px; border-radius:16px; font-size:1.4rem;}
+    .at-card{padding:18px 16px;}
+    .ph{grid-template-columns:auto minmax(0, 1fr); gap:12px 14px;}
+    .ph h2{font-size:1.5rem;}
+    .ph-col:nth-child(3), .ph-col:nth-child(4){grid-column:1 / -1;}
+    .ph-actions{grid-column:1 / -1; grid-row:auto;}
+    .ph-actions .btn{width:100%;}
+    .step.is-combined{grid-column:1 / -1;}
+    .step-items{flex-direction:column;}
+    .note-form{grid-template-columns:minmax(0, 1fr) auto; }
+    .note-form textarea{grid-column:1 / -1; min-height:72px;}
+    .note-form select{grid-column:1 / -1;}
+    .note{grid-template-columns:auto minmax(0, 1fr); padding:12px 8px;}
+    .note-actions{grid-column:2; justify-content:flex-start;}
+    .doc-upload{grid-template-columns:minmax(0, 1fr);}
+    .doc{grid-template-columns:auto minmax(0, 1fr);}
+    .doc-actions{grid-column:2;}
+    .pay-notes{max-width:none;}
+    .pick-tools{padding:0 20px 10px;}
+    .pick-list{padding:0 20px;}
+    .pick-foot{padding:14px 20px 16px;}
+    .pick-row{flex-wrap:wrap;}
+    .track-grid{grid-template-columns:minmax(0, 1fr);}
+    .track-grid .switch{margin-bottom:18px;}
+    .ts-items{margin-left:0;}
+    .pipe-row{grid-template-columns:minmax(80px, 110px) minmax(0, 1fr) 30px; gap:8px; font-size:0.86rem;}
+  }
+  @media (max-width:479.98px){
+    .at-dropdowns{grid-template-columns:minmax(0, 1fr);}
+    .at-kpis .stat-value{font-size:1.35rem;}
+    .head-actions, .head-actions .btn{width:100%;}
+  }
 </style>
 </head>
 <body>
@@ -290,6 +578,24 @@
   <symbol id="i-tag" viewBox="0 0 24 24"><path d="M12.59 2.59A2 2 0 0 0 11.17 2H4a2 2 0 0 0-2 2v7.17a2 2 0 0 0 .59 1.42l8.7 8.7a2.43 2.43 0 0 0 3.42 0l6.58-6.58a2.43 2.43 0 0 0 0-3.42ZM7.5 7.5h.01"/></symbol>
   <symbol id="i-pin" viewBox="0 0 24 24"><path d="M20 10c0 5-5.54 10.19-7.4 11.8a1 1 0 0 1-1.2 0C9.54 20.19 4 15 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/></symbol>
   <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></symbol>
+  <!-- Applicant tracking icons -->
+  <symbol id="i-chevron-right" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
+  <symbol id="i-arrow-left" viewBox="0 0 24 24"><path d="m12 19-7-7 7-7M19 12H5"/></symbol>
+  <symbol id="i-arrow-up" viewBox="0 0 24 24"><path d="m5 12 7-7 7 7M12 19V5"/></symbol>
+  <symbol id="i-arrow-down" viewBox="0 0 24 24"><path d="M12 5v14M19 12l-7 7-7-7"/></symbol>
+  <symbol id="i-mail" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></symbol>
+  <symbol id="i-building" viewBox="0 0 24 24"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M9 22v-4h6v4M8 6h.01M12 6h.01M16 6h.01M8 10h.01M12 10h.01M16 10h.01M8 14h.01M12 14h.01M16 14h.01"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3M12 9v4M12 17h.01"/></symbol>
+  <symbol id="i-plane" viewBox="0 0 24 24"><path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z"/></symbol>
+  <symbol id="i-coins" viewBox="0 0 24 24"><circle cx="8" cy="8" r="6"/><path d="M18.09 10.37A6 6 0 1 1 10.34 18M7 6h1v4M16.71 13.88l.7.71-2.82 2.82"/></symbol>
+  <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2.06 12.35a1 1 0 0 1 0-.7 10.75 10.75 0 0 1 19.88 0 1 1 0 0 1 0 .7 10.75 10.75 0 0 1-19.88 0"/><circle cx="12" cy="12" r="3"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></symbol>
+  <symbol id="i-upload" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/></symbol>
+  <symbol id="i-pushpin" viewBox="0 0 24 24"><path d="M12 17v5M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"/></symbol>
+  <symbol id="i-heart" viewBox="0 0 24 24"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></symbol>
+  <symbol id="i-clipboard" viewBox="0 0 24 24"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/></symbol>
 </svg>
 
 <!-- LOGIN -->
@@ -360,6 +666,9 @@
       <button class="tab-btn active" data-tab="jobsPanel">Job Postings</button>
       <button class="tab-btn" data-tab="appsPanel">Applications</button>
       <button class="tab-btn" data-tab="updatesPanel">Deployment Updates</button>
+      <button class="tab-btn" data-tab="applicantsPanel">Applicants</button>
+      <button class="tab-btn" data-tab="overviewPanel" hidden>Overview</button>
+      <button class="tab-btn" data-tab="settingsPanel" hidden>Settings</button>
     </div>
   </div>
 
@@ -435,6 +744,157 @@
         </table>
       </div>
       <p class="table-count" id="updatesCount" aria-live="polite"></p>
+    </div>
+
+    <!-- APPLICANTS PANEL (applicant tracking; logic in admin-applicants.js) -->
+    <div class="panel" id="applicantsPanel">
+      <div id="apListView">
+        <div class="panel-head">
+          <h2>Applicants</h2>
+          <div class="head-actions">
+            <button type="button" class="btn btn-outline btn-sm" id="apFromAppBtn"><svg class="icon" aria-hidden="true"><use href="#i-file"/></svg>Create profile from application</button>
+            <button type="button" class="btn btn-primary btn-sm" id="apNewBtn"><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg>New applicant</button>
+          </div>
+        </div>
+        <p class="at-notice" id="apNotice" role="status" hidden></p>
+        <div class="panel-tools at-tools">
+          <div class="search-box">
+            <label for="apSearch" class="visually-hidden">Search applicants</label>
+            <svg class="icon" aria-hidden="true"><use href="#i-search"/></svg>
+            <input type="search" id="apSearch" placeholder="Search name, phone, email, position, employer..." autocomplete="off" spellcheck="false">
+            <button type="button" class="search-clear" aria-label="Clear search" hidden><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button>
+          </div>
+        </div>
+        <div class="at-pills" id="apStageFilters" role="group" aria-label="Filter by stage"></div>
+        <div class="at-dropdowns">
+          <div class="field"><label for="apFilterDestination">Destination country</label><select id="apFilterDestination"><option value="">All</option></select></div>
+          <div class="field"><label for="apFilterPosition">Position</label><select id="apFilterPosition"><option value="">All</option></select></div>
+          <div class="field"><label for="apFilterStaff">Assigned staff</label><select id="apFilterStaff"><option value="">All</option></select></div>
+          <div class="field"><label for="apFilterTrack">Track</label><select id="apFilterTrack"><option value="">All</option></select></div>
+        </div>
+        <div class="table-wrap">
+          <table class="at-table">
+            <thead><tr><th>Applicant</th><th>Position</th><th>Destination</th><th>Current step</th><th>Progress</th><th>Total paid</th><th>Flight date</th><th>Assigned staff</th><th>Notes</th><th><span class="visually-hidden">Open</span></th></tr></thead>
+            <tbody id="apTableBody"></tbody>
+          </table>
+        </div>
+        <p class="table-count" id="apCount" aria-live="polite"></p>
+      </div>
+
+      <div id="apProfileView" hidden>
+        <button type="button" class="back-link" id="apBackBtn"><svg class="icon" aria-hidden="true"><use href="#i-arrow-left"/></svg>All applicants</button>
+        <section class="at-card" id="apHeader" aria-label="Applicant details"></section>
+        <section class="at-card" id="apProgress" aria-label="Processing progress"></section>
+        <section class="at-card" aria-labelledby="apNotesTitle">
+          <div class="card-head"><h3 id="apNotesTitle">Notes</h3></div>
+          <form id="apNoteForm" class="note-form">
+            <label for="apNoteBody" class="visually-hidden">New note</label>
+            <textarea id="apNoteBody" class="at-input" rows="1" placeholder="Add a note..." required maxlength="2000"></textarea>
+            <label for="apNoteCategory" class="visually-hidden">Note category</label>
+            <select id="apNoteCategory" class="at-input at-select">
+              <option value="general">General</option>
+              <option value="missing_requirement">Missing requirement</option>
+              <option value="reminder">Reminder</option>
+              <option value="issue">Issue</option>
+            </select>
+            <label class="switch"><input type="checkbox" id="apNotePinned">Pin as important</label>
+            <button type="submit" class="btn btn-primary btn-sm">Save</button>
+          </form>
+          <div id="apNotesList"></div>
+        </section>
+        <section class="at-card" aria-labelledby="apReqTitle">
+          <div class="card-head"><h3 id="apReqTitle">Requirements</h3></div>
+          <div id="apRequirements" class="req-grid"></div>
+        </section>
+        <div class="at-split split-wide">
+          <section class="at-card" aria-labelledby="apPayTitle">
+            <div class="card-head">
+              <h3 id="apPayTitle">Payments</h3>
+              <button type="button" class="btn btn-primary btn-sm" id="apAddPaymentBtn"><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg>Add payment</button>
+            </div>
+            <p class="pay-total">Total paid: <strong id="apPayTotal">₱0</strong></p>
+            <div id="apPayments"></div>
+          </section>
+          <section class="at-card" id="apDeployment" aria-label="Deployment"></section>
+        </div>
+        <div class="at-split">
+          <section class="at-card" aria-labelledby="apActivityTitle">
+            <div class="card-head"><h3 id="apActivityTitle">Activity log</h3></div>
+            <div id="apActivity"></div>
+          </section>
+          <section class="at-card" aria-labelledby="apDocsTitle">
+            <div class="card-head"><h3 id="apDocsTitle">Documents</h3></div>
+            <div id="apDocuments"></div>
+            <form id="apDocForm" class="doc-upload">
+              <label for="apDocType" class="visually-hidden">Document type</label>
+              <select id="apDocType" class="at-input at-select"></select>
+              <label for="apDocFile" class="visually-hidden">File</label>
+              <input type="file" id="apDocFile" class="at-input" required accept=".pdf,.jpg,.jpeg,.png,.webp,.heic,.doc,.docx">
+              <button type="submit" class="btn btn-outline btn-sm"><svg class="icon" aria-hidden="true"><use href="#i-upload"/></svg>Upload</button>
+            </form>
+            <p class="form-note" id="apDocStatus" aria-live="polite"></p>
+            <input type="file" id="apDocReplaceInput" hidden accept=".pdf,.jpg,.jpeg,.png,.webp,.heic,.doc,.docx">
+          </section>
+        </div>
+      </div>
+    </div>
+
+    <!-- OVERVIEW PANEL (owner only) -->
+    <div class="panel at-plain" id="overviewPanel">
+      <div class="panel-head"><h2>Overview <span class="at-sub">Owner view · Read-only</span></h2></div>
+      <div class="stats at-kpis" id="ovKpis"></div>
+      <div class="at-split">
+        <section class="at-card" aria-labelledby="ovPipeTitle">
+          <div class="card-head"><h3 id="ovPipeTitle">Applicant pipeline</h3></div>
+          <div class="at-pills" id="ovTrackPicker" role="group" aria-label="Choose track"></div>
+          <div id="ovPipeline"></div>
+        </section>
+        <section class="at-card" aria-labelledby="ovUpcomingTitle">
+          <div class="card-head"><h3 id="ovUpcomingTitle">Upcoming deployments <span class="at-sub">Next 30 days</span></h3></div>
+          <div id="ovUpcoming"></div>
+        </section>
+      </div>
+      <div class="at-split">
+        <section class="at-card" aria-labelledby="ovAlertsTitle">
+          <div class="card-head"><h3 id="ovAlertsTitle">Alerts</h3></div>
+          <div id="ovAlerts"></div>
+        </section>
+        <section class="at-card" aria-labelledby="ovPinnedTitle">
+          <div class="card-head"><h3 id="ovPinnedTitle">Pinned notes</h3></div>
+          <div id="ovPinned"></div>
+        </section>
+      </div>
+      <div class="at-split">
+        <section class="at-card" aria-labelledby="ovChartTitle">
+          <div class="card-head"><h3 id="ovChartTitle">Deployments per month</h3></div>
+          <div id="ovChart" class="chart"></div>
+        </section>
+        <section class="at-card" aria-labelledby="ovActivityTitle">
+          <div class="card-head"><h3 id="ovActivityTitle">Recent activity</h3></div>
+          <div id="ovActivity"></div>
+        </section>
+      </div>
+    </div>
+
+    <!-- SETTINGS PANEL (owner only) -->
+    <div class="panel" id="settingsPanel">
+      <div class="panel-head"><h2>Settings</h2></div>
+      <section class="settings-section" aria-labelledby="stTracksTitle">
+        <h3 id="stTracksTitle">Processing tracks</h3>
+        <p class="form-note">Steps are done in order. A step with two items (for example Contract + OWWA) is complete only when both items are done. Removing a step hides its recorded data but does not delete it.</p>
+        <div id="stTracks"></div>
+        <button type="button" class="btn btn-outline btn-sm" id="stAddTrackBtn"><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg>Add track</button>
+      </section>
+      <section class="settings-section" aria-labelledby="stTypesTitle">
+        <h3 id="stTypesTitle">Payment types</h3>
+        <p class="form-note">Turn a type off instead of removing it. Past payments keep the name they were recorded with.</p>
+        <div id="stPaymentTypes"></div>
+        <form id="stAddTypeForm" class="pt-add">
+          <label for="stNewType" class="visually-hidden">New payment type</label>
+          <input type="text" id="stNewType" class="at-input" placeholder="New payment type" required maxlength="80">
+          <button type="submit" class="btn btn-outline btn-sm"><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg>Add type</button>
+        </form>
+      </section>
     </div>
   </main>
 </div>
@@ -528,6 +988,193 @@
         <button type="submit" class="btn btn-primary">Save</button>
       </div>
     </form>
+  </div>
+</div>
+
+<!-- ===== APPLICANT TRACKING MODALS ===== -->
+<!-- NEW / EDIT APPLICANT -->
+<div id="apEditModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="apEditTitle">
+  <div class="modal-box">
+    <div class="modal-head">
+      <h2 id="apEditTitle">New applicant</h2>
+      <button type="button" class="modal-close" data-cancel="apEditCancel" aria-label="Close"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button>
+    </div>
+    <p class="modal-intro" id="apEditIntro" hidden></p>
+    <form id="apEditForm">
+      <div class="row-2">
+        <div class="field"><label for="apfName">Full name</label><input type="text" id="apfName" required maxlength="200"></div>
+        <div class="field"><label for="apfContact">Contact number</label><input type="tel" id="apfContact" maxlength="60"></div>
+      </div>
+      <div class="row-2">
+        <div class="field"><label for="apfEmail">Email</label><input type="email" id="apfEmail" maxlength="200"></div>
+        <div class="field"><label for="apfJob">Job posting (optional)</label><select id="apfJob"></select></div>
+      </div>
+      <div class="row-2">
+        <div class="field"><label for="apfPosition">Position</label><input type="text" id="apfPosition" maxlength="200"></div>
+        <div class="field"><label for="apfEmployer">Employer</label><input type="text" id="apfEmployer" maxlength="200"></div>
+      </div>
+      <div class="row-2">
+        <div class="field"><label for="apfCategory">Category</label>
+          <select id="apfCategory">
+            <option value="">— Select —</option>
+            <option value="domestic_helper">Domestic Helper</option>
+            <option value="skilled_worker">Skilled / Professional</option>
+          </select>
+        </div>
+        <div class="field"><label for="apfDestination">Destination</label><input type="text" id="apfDestination" list="apDestinationList" maxlength="100" placeholder="e.g. Saudi Arabia"></div>
+      </div>
+      <datalist id="apDestinationList">
+        <option value="Hong Kong"></option><option value="Malaysia"></option><option value="Singapore"></option><option value="Dubai/UAE"></option><option value="Saudi Arabia"></option>
+      </datalist>
+      <div class="field"><label for="apfTrack">Processing track</label><select id="apfTrack"></select><div class="form-note" id="apfTrackHint" aria-live="polite"></div></div>
+      <div class="row-2">
+        <div class="field"><label for="apfStaff">Assigned staff</label><select id="apfStaff"></select></div>
+        <div class="field"><label for="apfPassport">Passport expiry</label><input type="date" id="apfPassport"></div>
+      </div>
+      <div class="row-2">
+        <div class="field"><label for="apfFlight">Flight date</label><input type="date" id="apfFlight"></div>
+        <div class="field" id="apfStatusField" hidden><label for="apfStatus">Status (owner only)</label>
+          <select id="apfStatus"><option value="active">Active</option><option value="withdrawn">Withdrawn</option></select>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn btn-outline" id="apEditCancel">Cancel</button>
+        <button type="submit" class="btn btn-primary">Save</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- PICK A WEBSITE APPLICATION -->
+<div id="apPickModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="apPickTitle">
+  <div class="modal-box">
+    <div class="modal-head">
+      <h2 id="apPickTitle">Create profile from application</h2>
+      <button type="button" class="modal-close" data-cancel="apPickCancel" aria-label="Close"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button>
+    </div>
+    <div class="pick-tools">
+      <div class="search-box">
+        <label for="apPickSearch" class="visually-hidden">Search applications</label>
+        <svg class="icon" aria-hidden="true"><use href="#i-search"/></svg>
+        <input type="search" id="apPickSearch" placeholder="Search applications..." autocomplete="off" spellcheck="false">
+        <button type="button" class="search-clear" aria-label="Clear search" hidden><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button>
+      </div>
+    </div>
+    <div class="pick-list" id="apPickList"></div>
+    <div class="modal-foot pick-foot">
+      <button type="button" class="btn btn-outline" id="apPickCancel">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- EDIT A STEP ITEM / PASSPORT -->
+<div id="apItemModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="apItemTitle">
+  <div class="modal-box">
+    <div class="modal-head">
+      <h2 id="apItemTitle">Edit</h2>
+      <button type="button" class="modal-close" data-cancel="apItemCancel" aria-label="Close"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button>
+    </div>
+    <form id="apItemForm">
+      <div class="row-2">
+        <div class="field" id="apItemStatusField"><label for="apItemStatus">Status</label>
+          <select id="apItemStatus"><option value="not_started">Not started</option><option value="pending">Pending</option><option value="done">Done</option></select>
+        </div>
+        <div class="field" id="apItemDoneField"><label for="apItemDone" id="apItemDoneLabel">Date</label><input type="date" id="apItemDone"></div>
+      </div>
+      <div id="apItemFields"></div>
+      <div class="modal-foot">
+        <button type="button" class="btn btn-outline" id="apItemCancel">Cancel</button>
+        <button type="submit" class="btn btn-primary">Save</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- ADD PAYMENT -->
+<div id="apPayModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="apPayModalTitle">
+  <div class="modal-box">
+    <div class="modal-head">
+      <h2 id="apPayModalTitle">Add payment</h2>
+      <button type="button" class="modal-close" data-cancel="apPayCancel" aria-label="Close"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button>
+    </div>
+    <form id="apPayForm">
+      <div class="row-2">
+        <div class="field"><label for="apPayDate">Date <span class="req-mark" aria-hidden="true">*</span></label><input type="date" id="apPayDate" required></div>
+        <div class="field"><label for="apPayType">Payment type <span class="req-mark" aria-hidden="true">*</span></label><select id="apPayType" required></select></div>
+      </div>
+      <div class="row-2">
+        <div class="field"><label for="apPayAmount">Amount (PHP) <span class="req-mark" aria-hidden="true">*</span></label>
+          <div class="peso-input"><span aria-hidden="true">₱</span><input type="number" id="apPayAmount" min="0.01" step="0.01" inputmode="decimal" placeholder="0.00" required></div>
+        </div>
+        <div class="field"><label for="apPayOr">OR/receipt number</label><input type="text" id="apPayOr" maxlength="60"></div>
+      </div>
+      <div class="field"><label for="apPayNotes">Notes</label><textarea id="apPayNotes" rows="3" maxlength="1000" placeholder="Enter payment details (e.g. purpose)..."></textarea></div>
+      <div class="field"><label for="apPayReceived">Received by</label><input type="text" id="apPayReceived" readonly></div>
+      <div class="modal-foot">
+        <button type="button" class="btn btn-outline" id="apPayCancel">Cancel</button>
+        <button type="submit" class="btn btn-primary">Save</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- VOID PAYMENT (owner) -->
+<div id="apVoidModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="apVoidTitle">
+  <div class="modal-box">
+    <div class="modal-head">
+      <h2 id="apVoidTitle">Void payment</h2>
+      <button type="button" class="modal-close" data-cancel="apVoidCancel" aria-label="Close"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button>
+    </div>
+    <p class="modal-intro" id="apVoidIntro"></p>
+    <form id="apVoidForm">
+      <div class="field"><label for="apVoidReason">Reason</label><textarea id="apVoidReason" rows="3" required maxlength="500"></textarea></div>
+      <div class="modal-foot">
+        <button type="button" class="btn btn-outline" id="apVoidCancel">Cancel</button>
+        <button type="submit" class="btn btn-danger">Void payment</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- EDIT NOTE -->
+<div id="apNoteModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="apNoteModalTitle">
+  <div class="modal-box">
+    <div class="modal-head">
+      <h2 id="apNoteModalTitle">Edit note</h2>
+      <button type="button" class="modal-close" data-cancel="apNoteCancel" aria-label="Close"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button>
+    </div>
+    <form id="apNoteEditForm">
+      <div class="field"><label for="apNoteEditBody">Note</label><textarea id="apNoteEditBody" rows="4" required maxlength="2000"></textarea></div>
+      <div class="row-2">
+        <div class="field"><label for="apNoteEditCategory">Category</label>
+          <select id="apNoteEditCategory">
+            <option value="general">General</option>
+            <option value="missing_requirement">Missing requirement</option>
+            <option value="reminder">Reminder</option>
+            <option value="issue">Issue</option>
+          </select>
+        </div>
+        <div class="field field-check note-pin-field"><input type="checkbox" id="apNoteEditPinned"><label for="apNoteEditPinned">Pin as important</label></div>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn btn-outline" id="apNoteCancel">Cancel</button>
+        <button type="submit" class="btn btn-primary">Save</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- LIST (overview alerts) -->
+<div id="apListModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="apListTitle">
+  <div class="modal-box">
+    <div class="modal-head">
+      <h2 id="apListTitle">Applicants</h2>
+      <button type="button" class="modal-close" data-cancel="apListCancel" aria-label="Close"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button>
+    </div>
+    <div class="pick-list" id="apListBody"></div>
+    <div class="modal-foot pick-foot">
+      <button type="button" class="btn btn-outline" id="apListCancel">Close</button>
+    </div>
   </div>
 </div>
 
@@ -1169,6 +1816,7 @@
 
   checkSession();
 </script>
+<script src="admin-applicants.js?v=1"></script>
 
 </body>
 </html>
